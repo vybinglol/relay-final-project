@@ -267,3 +267,39 @@ code {
     @apply bg-background text-foreground;}
   html {
     @apply font-sans;}}
+
+/* ── Relay app-wide polish ─────────────────────────────── */
+
+/* Smooth focus ring on all inputs/textareas in the app */
+input:focus,
+textarea:focus {
+  border-color: rgba(129, 193, 75, 0.4) !important;
+  box-shadow: 0 0 0 3px rgba(129, 193, 75, 0.1) !important;
+}
+
+/* Thin scrollbar that doesn't fight the dark theme */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Selection color to match brand */
+::selection {
+  background: rgba(129, 193, 75, 0.3);
+  color: #fff;
+}
+
+/* Placeholder text styling */
+input::placeholder,
+textarea::placeholder {
+  color: rgba(255, 255, 255, 0.25) !important;
+}

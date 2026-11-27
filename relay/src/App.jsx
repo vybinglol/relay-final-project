@@ -4,10 +4,12 @@ import './App.css'
 import MeshLettering from './components/react-bits/mesh-lettering'
 // AstralShell from ReactBits Pro
 import AstralShell from './components/react-bits/astral-shell'
-// GradientASCIInd 
+// GradientASCIInd
 import GradientASCII from './components/GradientASCII'
 // SpecularButton
 import SpecularButton from './components/SpecularButton'
+// Global state provider — wraps the whole app so all pages share the same data
+import { StoreProvider } from './data/store'
 // layout and pages
 import MainLayout from './layouts/MainLayout'
 import FeedPage from './pages/FeedPage'
@@ -15,6 +17,7 @@ import GroupsPage from './pages/GroupsPage'
 import CirclePage from './pages/CirclePage'
 import ProfilePage from './pages/ProfilePage'
 import PostPage from './pages/PostPage'
+import AuthPage from './pages/AuthPage'
 
 // shared font for all non-animated text
 const font = "'Common Place Demo', system-ui, sans-serif"
@@ -119,10 +122,10 @@ function LandingPage() {
             Let's get started
           </h2>
 
-          {/* login and signup both navigate to the feed screen */}
+          {/* login and signup navigate to the auth screen */}
           <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', justifyContent: 'center' }}>
-            <SpecularButton onClick={() => navigate('/feed')}>Log in</SpecularButton>
-            <SpecularButton onClick={() => navigate('/feed')}>Sign up</SpecularButton>
+            <SpecularButton onClick={() => navigate('/auth')}>Log in</SpecularButton>
+            <SpecularButton onClick={() => navigate('/auth?mode=signup')}>Sign up</SpecularButton>
           </div>
 
         </div>
@@ -131,22 +134,27 @@ function LandingPage() {
   )
 }
 
-// App — root component that owns all routes
+// App — root component that owns all routes, wrapped in StoreProvider for global state
 function App() {
   return (
-    <Routes>
-      {/* landing page */}
-      <Route path="/" element={<LandingPage />} />
+    <StoreProvider>
+      <Routes>
+        {/* landing page */}
+        <Route path="/" element={<LandingPage />} />
 
-      {/* app screens — all share the sidebar nav via MainLayout */}
-      <Route element={<MainLayout />}>
-        <Route path="/feed"    element={<FeedPage />} />
-        <Route path="/groups"  element={<GroupsPage />} />
-        <Route path="/circle"  element={<CirclePage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/post"    element={<PostPage />} />
-      </Route>
-    </Routes>
+        {/* auth screen — login / sign-up */}
+        <Route path="/auth" element={<AuthPage />} />
+
+        {/* app screens — all share the sidebar nav via MainLayout */}
+        <Route element={<MainLayout />}>
+          <Route path="/feed"    element={<FeedPage />} />
+          <Route path="/groups"  element={<GroupsPage />} />
+          <Route path="/circle"  element={<CirclePage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/post"    element={<PostPage />} />
+        </Route>
+      </Routes>
+    </StoreProvider>
   )
 }
 
