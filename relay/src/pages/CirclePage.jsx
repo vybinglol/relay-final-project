@@ -1,10 +1,9 @@
-// CirclePage.jsx — Manage your circle (direct connections).
-// Shows your connection code for sharing, lets you enter someone else's code,
-// lists your current connections, and shows incoming connection requests.
-
 import { useState } from 'react'
 import { useStore, useDispatch, useCurrentUser, useCircleIds } from '../data/store'
 import { Copy, Check, UserPlus, UserMinus, X, CheckCircle2 } from 'lucide-react'
+
+const serifFont = "'Playfair Display', Georgia, serif"
+const font = "'Geist Variable', sans-serif"
 
 export default function CirclePage() {
   const { users, connections, connectionRequests, currentUserId } = useStore()
@@ -65,36 +64,34 @@ export default function CirclePage() {
   }
 
   return (
-    <div style={{ padding: '32px 24px 48px', maxWidth: '560px', margin: '0 auto' }}>
+    <div style={{ padding: '36px 24px 48px', maxWidth: '560px', margin: '0 auto' }}>
       <h1 style={{
-        color: '#fff',
-        fontSize: '28px',
-        fontWeight: 700,
-        margin: '0 0 4px',
-        fontFamily: "'Common Place Demo', system-ui, sans-serif",
+        color: '#c4ceab',
+        fontSize: '32px',
+        fontWeight: 400,
+        margin: '0 0 6px',
+        fontFamily: serifFont,
       }}>
         Circle
       </h1>
-      <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: '14px', margin: '0 0 28px' }}>
+      <p style={{ color: 'rgba(196,206,171,0.35)', fontSize: '14px', margin: '0 0 28px', fontFamily: font }}>
         Your direct connections — {circleMembers.length} {circleMembers.length === 1 ? 'person' : 'people'}
       </p>
 
       {/* Your connection code */}
       <div style={{
-        background: 'rgba(129,193,75,0.06)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        border: '1px solid rgba(129,193,75,0.15)',
-        borderRadius: '18px',
-        padding: '22px',
+        background: '#111111',
+        border: '1px solid rgba(90,158,62,0.15)',
+        borderRadius: '20px',
+        padding: '24px',
         marginBottom: '16px',
       }}>
-        <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 10px' }}>
+        <p style={{ color: 'rgba(196,206,171,0.4)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 12px', fontFamily: font }}>
           Your connection code
         </p>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <span style={{
-            color: '#81C14B',
+            color: '#7bae4e',
             fontSize: '28px',
             fontWeight: 700,
             letterSpacing: '0.08em',
@@ -108,37 +105,37 @@ export default function CirclePage() {
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              background: 'rgba(129,193,75,0.12)',
-              border: '1px solid rgba(129,193,75,0.25)',
-              borderRadius: '10px',
-              padding: '7px 12px',
-              color: '#81C14B',
+              background: 'rgba(90,158,62,0.12)',
+              border: '1px solid rgba(90,158,62,0.2)',
+              borderRadius: '50px',
+              padding: '7px 14px',
+              color: '#7bae4e',
               fontSize: '12px',
               fontWeight: 600,
               cursor: 'pointer',
               transition: 'all 0.2s',
+              fontFamily: font,
+              letterSpacing: '0.03em',
             }}
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
             {copied ? 'Copied!' : 'Copy'}
           </button>
         </div>
-        <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '12.5px', margin: '12px 0 0' }}>
+        <p style={{ color: 'rgba(196,206,171,0.3)', fontSize: '12.5px', margin: '12px 0 0', fontFamily: font }}>
           Share this code with someone to connect on Relay.
         </p>
       </div>
 
       {/* Enter someone's code */}
       <div style={{
-        background: 'rgba(255,255,255,0.03)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        border: '1px solid rgba(255,255,255,0.07)',
-        borderRadius: '18px',
-        padding: '22px',
+        background: '#111111',
+        border: '1px solid rgba(196,206,171,0.1)',
+        borderRadius: '20px',
+        padding: '24px',
         marginBottom: '32px',
       }}>
-        <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 12px' }}>
+        <p style={{ color: 'rgba(196,206,171,0.4)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 14px', fontFamily: font }}>
           Connect with someone
         </p>
         <div style={{ display: 'flex', gap: '8px' }}>
@@ -150,11 +147,11 @@ export default function CirclePage() {
             onKeyDown={e => e.key === 'Enter' && handleConnect()}
             style={{
               flex: 1,
-              background: 'rgba(255,255,255,0.04)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              borderRadius: '12px',
-              padding: '11px 14px',
-              color: '#fff',
+              background: 'rgba(196,206,171,0.04)',
+              border: '1px solid rgba(196,206,171,0.08)',
+              borderRadius: '14px',
+              padding: '12px 14px',
+              color: '#e8eee0',
               fontSize: '14px',
               outline: 'none',
               fontFamily: 'monospace',
@@ -165,19 +162,21 @@ export default function CirclePage() {
           <button
             onClick={handleConnect}
             style={{
-              background: '#2E933C',
+              background: '#3d7a2a',
               border: 'none',
-              borderRadius: '12px',
-              padding: '11px 16px',
+              borderRadius: '14px',
+              padding: '12px 16px',
               color: '#fff',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              fontSize: '13px',
+              fontSize: '12px',
               fontWeight: 600,
-              transition: 'opacity 0.2s',
+              transition: 'all 0.2s',
               flexShrink: 0,
+              letterSpacing: '0.03em',
+              fontFamily: font,
             }}
           >
             <UserPlus size={15} /> Connect
@@ -189,7 +188,8 @@ export default function CirclePage() {
             marginTop: '10px',
             fontSize: '12.5px',
             fontWeight: 500,
-            color: connectResult.ok ? '#81C14B' : '#f87171',
+            color: connectResult.ok ? '#7bae4e' : '#e07070',
+            fontFamily: font,
           }}>
             {connectResult.message}
           </p>
@@ -200,11 +200,12 @@ export default function CirclePage() {
       {incoming.length > 0 && (
         <div style={{ marginBottom: '32px' }}>
           <h2 style={{
-            color: '#fff',
+            color: '#e8eee0',
             fontSize: '16px',
             fontWeight: 600,
             margin: '0 0 12px',
             letterSpacing: '0.01em',
+            fontFamily: font,
           }}>
             Requests ({incoming.length})
           </h2>
@@ -216,10 +217,9 @@ export default function CirclePage() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  background: 'rgba(255,255,255,0.03)',
-                  backdropFilter: 'blur(16px)',
-                  border: '1px solid rgba(255,255,255,0.07)',
-                  borderRadius: '16px',
+                  background: '#111111',
+                  border: '1px solid rgba(196,206,171,0.1)',
+                  borderRadius: '18px',
                   padding: '14px 16px',
                 }}
               >
@@ -228,8 +228,8 @@ export default function CirclePage() {
                     width: '36px',
                     height: '36px',
                     borderRadius: '11px',
-                    background: 'rgba(255,255,255,0.06)',
-                    border: '1px solid rgba(255,255,255,0.08)',
+                    background: 'rgba(196,206,171,0.08)',
+                    border: '1px solid rgba(196,206,171,0.1)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -238,15 +238,15 @@ export default function CirclePage() {
                     {req.fromUser.avatar}
                   </div>
                   <div>
-                    <div style={{ color: '#fff', fontWeight: 600, fontSize: '14px' }}>{req.fromUser.name}</div>
-                    <div style={{ color: 'rgba(255,255,255,0.35)', fontSize: '12px' }}>{req.fromUser.handle}</div>
+                    <div style={{ color: '#e8eee0', fontWeight: 600, fontSize: '14px', fontFamily: font }}>{req.fromUser.name}</div>
+                    <div style={{ color: 'rgba(196,206,171,0.35)', fontSize: '12px', fontFamily: font }}>{req.fromUser.handle}</div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '6px' }}>
                   <button
                     onClick={() => dispatch({ type: 'ACCEPT_REQUEST', requestId: req.id })}
                     style={{
-                      background: '#2E933C',
+                      background: '#3d7a2a',
                       border: 'none',
                       borderRadius: '10px',
                       padding: '8px 12px',
@@ -262,11 +262,11 @@ export default function CirclePage() {
                   <button
                     onClick={() => dispatch({ type: 'DECLINE_REQUEST', requestId: req.id })}
                     style={{
-                      background: 'rgba(255,255,255,0.06)',
-                      border: '1px solid rgba(255,255,255,0.08)',
+                      background: 'rgba(196,206,171,0.06)',
+                      border: '1px solid rgba(196,206,171,0.08)',
                       borderRadius: '10px',
                       padding: '8px 12px',
-                      color: 'rgba(255,255,255,0.5)',
+                      color: 'rgba(196,206,171,0.5)',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -284,17 +284,18 @@ export default function CirclePage() {
 
       {/* Circle members */}
       <h2 style={{
-        color: '#fff',
+        color: '#e8eee0',
         fontSize: '16px',
         fontWeight: 600,
         margin: '0 0 12px',
         letterSpacing: '0.01em',
+        fontFamily: font,
       }}>
         Your connections
       </h2>
 
       {circleMembers.length === 0 ? (
-        <p style={{ color: 'rgba(255,255,255,0.25)', fontSize: '13px', fontStyle: 'italic' }}>
+        <p style={{ color: 'rgba(196,206,171,0.25)', fontSize: '13px', fontStyle: 'italic', fontFamily: font }}>
           No connections yet. Share your code to get started!
         </p>
       ) : (
@@ -306,11 +307,9 @@ export default function CirclePage() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                background: 'rgba(255,255,255,0.03)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-                border: '1px solid rgba(255,255,255,0.07)',
-                borderRadius: '16px',
+                background: '#111111',
+                border: '1px solid rgba(196,206,171,0.1)',
+                borderRadius: '18px',
                 padding: '14px 16px',
                 transition: 'all 0.2s',
               }}
@@ -320,8 +319,8 @@ export default function CirclePage() {
                   width: '40px',
                   height: '40px',
                   borderRadius: '12px',
-                  background: 'rgba(255,255,255,0.06)',
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  background: 'rgba(196,206,171,0.06)',
+                  border: '1px solid rgba(196,206,171,0.08)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -331,10 +330,10 @@ export default function CirclePage() {
                   {user.avatar}
                 </div>
                 <div>
-                  <div style={{ color: '#fff', fontWeight: 600, fontSize: '14px' }}>{user.name}</div>
-                  <div style={{ color: 'rgba(255,255,255,0.35)', fontSize: '12px' }}>{user.handle}</div>
+                  <div style={{ color: '#e8eee0', fontWeight: 600, fontSize: '14px', fontFamily: font }}>{user.name}</div>
+                  <div style={{ color: 'rgba(196,206,171,0.35)', fontSize: '12px', fontFamily: font }}>{user.handle}</div>
                   {user.bio && (
-                    <div style={{ color: 'rgba(255,255,255,0.25)', fontSize: '11.5px', marginTop: '2px' }}>{user.bio}</div>
+                    <div style={{ color: 'rgba(196,206,171,0.25)', fontSize: '11.5px', marginTop: '2px', fontFamily: font }}>{user.bio}</div>
                   )}
                 </div>
               </div>
@@ -342,11 +341,11 @@ export default function CirclePage() {
                 onClick={() => dispatch({ type: 'REMOVE_CONNECTION', connectionId })}
                 title="Remove connection"
                 style={{
-                  background: 'rgba(248,113,113,0.08)',
-                  border: '1px solid rgba(248,113,113,0.15)',
+                  background: 'rgba(224,112,112,0.08)',
+                  border: '1px solid rgba(224,112,112,0.15)',
                   borderRadius: '10px',
                   padding: '8px',
-                  color: 'rgba(248,113,113,0.7)',
+                  color: 'rgba(224,112,112,0.7)',
                   cursor: 'pointer',
                   transition: 'all 0.2s',
                   display: 'flex',
@@ -364,13 +363,13 @@ export default function CirclePage() {
       {/* Relay info */}
       <div style={{
         marginTop: '32px',
-        background: 'rgba(255,255,255,0.02)',
-        border: '1px solid rgba(255,255,255,0.05)',
+        background: '#111111',
+        border: '1px solid rgba(196,206,171,0.1)',
         borderRadius: '16px',
         padding: '16px 20px',
       }}>
-        <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '12.5px', margin: 0, lineHeight: '1.7' }}>
-          <strong style={{ color: '#81C14B' }}>How relay works:</strong> When you post to your Circle,
+        <p style={{ color: 'rgba(196,206,171,0.4)', fontSize: '12.5px', margin: 0, lineHeight: '1.7', fontFamily: font }}>
+          <strong style={{ color: '#7bae4e' }}>How relay works:</strong> When you post to your Circle,
           your connections can pass it one additional hop — reaching their connections too. That's how
           good things travel through good people.
         </p>

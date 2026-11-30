@@ -1,7 +1,3 @@
-// ProfilePage.jsx — The current user's profile and account settings.
-// Shows profile info, account & safety options (blocked accounts),
-// and a summary of your reach (circle size, groups, relay hops).
-
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore, useDispatch, useCurrentUser, useCircleIds } from '../data/store'
@@ -9,6 +5,9 @@ import {
   User, Shield, ShieldOff, LogOut, ChevronRight,
   Users, Repeat2, Layers,
 } from 'lucide-react'
+
+const serifFont = "'Playfair Display', Georgia, serif"
+const font = "'Geist Variable', sans-serif"
 
 export default function ProfilePage() {
   const { groups, blockedUsers, users, currentUserId } = useStore()
@@ -21,11 +20,9 @@ export default function ProfilePage() {
 
   const myGroups = groups.filter(g => g.members.includes(currentUserId))
 
-  // ── Profile view ──────────────────────────────────────
   if (section === 'profile') {
     return (
-      <div style={{ padding: '32px 24px 48px', maxWidth: '560px', margin: '0 auto' }}>
-        {/* Profile card */}
+      <div style={{ padding: '36px 24px 48px', maxWidth: '560px', margin: '0 auto' }}>
         <div style={{
           display: 'flex',
           flexDirection: 'column',
@@ -37,8 +34,8 @@ export default function ProfilePage() {
             width: '72px',
             height: '72px',
             borderRadius: '22px',
-            background: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(255,255,255,0.1)',
+            background: 'rgba(196,206,171,0.05)',
+            border: '1px solid rgba(196,206,171,0.1)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -48,18 +45,18 @@ export default function ProfilePage() {
             {currentUser?.avatar}
           </div>
           <h1 style={{
-            color: '#fff',
-            fontSize: '24px',
-            fontWeight: 700,
+            color: '#c4ceab',
+            fontSize: '26px',
+            fontWeight: 400,
             margin: '0 0 4px',
-            fontFamily: "'Common Place Demo', system-ui, sans-serif",
+            fontFamily: serifFont,
           }}>
             {currentUser?.name}
           </h1>
-          <p style={{ color: '#81C14B', fontSize: '14px', margin: '0 0 8px', fontWeight: 500 }}>
+          <p style={{ color: '#7bae4e', fontSize: '14px', margin: '0 0 8px', fontWeight: 500, fontFamily: font }}>
             {currentUser?.handle}
           </p>
-          <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '13px', margin: 0, textAlign: 'center' }}>
+          <p style={{ color: 'rgba(196,206,171,0.4)', fontSize: '13px', margin: 0, textAlign: 'center', fontFamily: font }}>
             {currentUser?.bio}
           </p>
         </div>
@@ -72,24 +69,22 @@ export default function ProfilePage() {
           marginBottom: '28px',
         }}>
           {[
-            { icon: Users, label: 'Circle', value: circleIds.length, color: '#81C14B' },
-            { icon: Layers, label: 'Groups', value: myGroups.length, color: '#d97706' },
-            { icon: Repeat2, label: 'Relay hops', value: '1', color: '#9333ea' },
+            { icon: Users, label: 'Circle', value: circleIds.length, color: '#7bae4e' },
+            { icon: Layers, label: 'Groups', value: myGroups.length, color: '#c48a2a' },
+            { icon: Repeat2, label: 'Relay hops', value: '1', color: '#8b5ec4' },
           ].map((stat, i) => {
             const Icon = stat.icon
             return (
               <div key={i} style={{
-                background: 'rgba(255,255,255,0.03)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-                border: '1px solid rgba(255,255,255,0.07)',
-                borderRadius: '16px',
+                background: '#111111',
+                border: '1px solid rgba(196,206,171,0.1)',
+                borderRadius: '18px',
                 padding: '18px 12px',
                 textAlign: 'center',
               }}>
                 <Icon size={18} style={{ color: stat.color, marginBottom: '10px' }} />
-                <div style={{ color: '#fff', fontSize: '22px', fontWeight: 700 }}>{stat.value}</div>
-                <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: '11px', fontWeight: 500, letterSpacing: '0.03em' }}>{stat.label}</div>
+                <div style={{ color: '#e8eee0', fontSize: '22px', fontWeight: 700, fontFamily: font }}>{stat.value}</div>
+                <div style={{ color: 'rgba(196,206,171,0.3)', fontSize: '11px', fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', fontFamily: font }}>{stat.label}</div>
               </div>
             )
           })}
@@ -121,15 +116,14 @@ export default function ProfilePage() {
     )
   }
 
-  // ── Safety / Blocked view ─────────────────────────────
   return (
-    <div style={{ padding: '32px 24px 48px', maxWidth: '560px', margin: '0 auto' }}>
+    <div style={{ padding: '36px 24px 48px', maxWidth: '560px', margin: '0 auto' }}>
       <button
         onClick={() => setSection('profile')}
         style={{
           background: 'none',
           border: 'none',
-          color: '#81C14B',
+          color: '#7bae4e',
           fontSize: '13px',
           fontWeight: 500,
           cursor: 'pointer',
@@ -138,39 +132,39 @@ export default function ProfilePage() {
           display: 'flex',
           alignItems: 'center',
           gap: '4px',
+          fontFamily: font,
         }}
       >
         ← Back to profile
       </button>
 
       <h1 style={{
-        color: '#fff',
-        fontSize: '24px',
-        fontWeight: 700,
-        margin: '0 0 4px',
-        fontFamily: "'Common Place Demo', system-ui, sans-serif",
+        color: '#c4ceab',
+        fontSize: '26px',
+        fontWeight: 400,
+        margin: '0 0 6px',
+        fontFamily: serifFont,
       }}>
         Account & Safety
       </h1>
-      <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: '13px', margin: '0 0 28px' }}>
+      <p style={{ color: 'rgba(196,206,171,0.35)', fontSize: '13px', margin: '0 0 28px', fontFamily: font }}>
         Manage blocked accounts
       </p>
 
-      <h2 style={{ color: '#fff', fontSize: '15px', fontWeight: 600, margin: '0 0 12px', letterSpacing: '0.01em' }}>
+      <h2 style={{ color: '#e8eee0', fontSize: '15px', fontWeight: 600, margin: '0 0 12px', letterSpacing: '0.01em', fontFamily: font }}>
         Blocked accounts ({blockedUsers.length})
       </h2>
 
       {blockedUsers.length === 0 ? (
         <div style={{
-          background: 'rgba(255,255,255,0.03)',
-          backdropFilter: 'blur(16px)',
-          border: '1px solid rgba(255,255,255,0.07)',
-          borderRadius: '16px',
+          background: '#111111',
+          border: '1px solid rgba(196,206,171,0.1)',
+          borderRadius: '18px',
           padding: '36px 20px',
           textAlign: 'center',
         }}>
-          <ShieldOff size={28} style={{ color: 'rgba(255,255,255,0.12)', marginBottom: '10px' }} />
-          <p style={{ color: 'rgba(255,255,255,0.25)', fontSize: '13px', margin: 0 }}>
+          <ShieldOff size={28} style={{ color: 'rgba(196,206,171,0.12)', marginBottom: '10px' }} />
+          <p style={{ color: 'rgba(196,206,171,0.25)', fontSize: '13px', margin: 0, fontFamily: font }}>
             No blocked accounts. Use the menu on any post to block someone.
           </p>
         </div>
@@ -186,10 +180,9 @@ export default function ProfilePage() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  background: 'rgba(255,255,255,0.03)',
-                  backdropFilter: 'blur(16px)',
-                  border: '1px solid rgba(255,255,255,0.07)',
-                  borderRadius: '16px',
+                  background: '#111111',
+                  border: '1px solid rgba(196,206,171,0.1)',
+                  borderRadius: '18px',
                   padding: '14px 16px',
                 }}
               >
@@ -198,8 +191,8 @@ export default function ProfilePage() {
                     width: '36px',
                     height: '36px',
                     borderRadius: '11px',
-                    background: 'rgba(255,255,255,0.06)',
-                    border: '1px solid rgba(255,255,255,0.08)',
+                    background: 'rgba(196,206,171,0.06)',
+                    border: '1px solid rgba(196,206,171,0.08)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -208,22 +201,23 @@ export default function ProfilePage() {
                     {user.avatar}
                   </div>
                   <div>
-                    <div style={{ color: '#fff', fontWeight: 600, fontSize: '13px' }}>{user.name}</div>
-                    <div style={{ color: 'rgba(255,255,255,0.35)', fontSize: '12px' }}>{user.handle}</div>
+                    <div style={{ color: '#e8eee0', fontWeight: 600, fontSize: '13px', fontFamily: font }}>{user.name}</div>
+                    <div style={{ color: 'rgba(196,206,171,0.35)', fontSize: '12px', fontFamily: font }}>{user.handle}</div>
                   </div>
                 </div>
                 <button
                   onClick={() => dispatch({ type: 'UNBLOCK_USER', userId })}
                   style={{
-                    background: 'rgba(129,193,75,0.08)',
-                    border: '1px solid rgba(129,193,75,0.15)',
-                    borderRadius: '10px',
+                    background: 'rgba(90,158,62,0.08)',
+                    border: '1px solid rgba(90,158,62,0.15)',
+                    borderRadius: '50px',
                     padding: '7px 14px',
-                    color: '#81C14B',
+                    color: '#7bae4e',
                     fontSize: '12px',
                     fontWeight: 600,
                     cursor: 'pointer',
                     transition: 'all 0.2s',
+                    fontFamily: font,
                   }}
                 >
                   Unblock
@@ -236,12 +230,12 @@ export default function ProfilePage() {
 
       <div style={{
         marginTop: '24px',
-        background: 'rgba(217,119,6,0.06)',
-        border: '1px solid rgba(217,119,6,0.15)',
+        background: 'rgba(196,138,42,0.06)',
+        border: '1px solid rgba(196,138,42,0.15)',
         borderRadius: '14px',
         padding: '14px 16px',
       }}>
-        <p style={{ color: '#fbbf24', fontSize: '12.5px', margin: 0, lineHeight: '1.6' }}>
+        <p style={{ color: '#d4a94a', fontSize: '12.5px', margin: 0, lineHeight: '1.6', fontFamily: font }}>
           <strong>Note:</strong> Unblocking does not restore a removed connection.
           You'll need to send a new connection request to reconnect.
         </p>
@@ -260,35 +254,34 @@ function MenuItem({ icon: Icon, label, sublabel, onClick, danger = false }) {
         justifyContent: 'space-between',
         width: '100%',
         padding: '16px 18px',
-        background: 'rgba(255,255,255,0.03)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        border: '1px solid rgba(255,255,255,0.06)',
-        borderRadius: '16px',
+        background: '#111111',
+        border: '1px solid rgba(196,206,171,0.1)',
+        borderRadius: '18px',
         cursor: 'pointer',
         transition: 'all 0.2s',
+        fontFamily: "'Geist Variable', sans-serif",
       }}
       onMouseEnter={e => {
-        e.currentTarget.style.background = 'rgba(255,255,255,0.05)'
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'
+        e.currentTarget.style.background = '#1a1a1a'
+        e.currentTarget.style.borderColor = 'rgba(196,206,171,0.15)'
       }}
       onMouseLeave={e => {
-        e.currentTarget.style.background = 'rgba(255,255,255,0.03)'
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)'
+        e.currentTarget.style.background = '#111111'
+        e.currentTarget.style.borderColor = 'rgba(196,206,171,0.1)'
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-        <Icon size={18} style={{ color: danger ? '#f87171' : '#81C14B', flexShrink: 0 }} />
+        <Icon size={18} style={{ color: danger ? '#e07070' : '#7bae4e', flexShrink: 0 }} />
         <div style={{ textAlign: 'left' }}>
-          <div style={{ color: danger ? '#f87171' : '#fff', fontSize: '14px', fontWeight: 600 }}>
+          <div style={{ color: danger ? '#e07070' : '#e8eee0', fontSize: '14px', fontWeight: 600 }}>
             {label}
           </div>
           {sublabel && (
-            <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: '12px', marginTop: '1px' }}>{sublabel}</div>
+            <div style={{ color: 'rgba(196,206,171,0.3)', fontSize: '12px', marginTop: '1px' }}>{sublabel}</div>
           )}
         </div>
       </div>
-      <ChevronRight size={16} style={{ color: 'rgba(255,255,255,0.15)' }} />
+      <ChevronRight size={16} style={{ color: 'rgba(196,206,171,0.15)' }} />
     </button>
   )
 }

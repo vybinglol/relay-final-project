@@ -37,7 +37,7 @@ export function Navigation4() {
         <div className="flex items-center justify-between">
           {/* app name in the mobile header */}
           <div className="text-left">
-            <p className="text-sm font-bold leading-tight" style={{ color: '#81C14B' }}>
+            <p className="text-sm font-bold leading-tight" style={{ color: '#c4ceab' }}>
               Relay
             </p>
           </div>
@@ -114,7 +114,7 @@ export function Navigation4() {
         >
           {/* app name at the bottom of the sidebar */}
           <div className="text-left">
-            <p className="text-sm font-bold leading-tight" style={{ color: '#81C14B' }}>
+            <p className="text-sm font-bold leading-tight" style={{ color: '#c4ceab' }}>
               Relay
             </p>
           </div>
@@ -172,9 +172,9 @@ function NavItem({
       <Link
         to={item.href}
         className="flex items-center justify-center w-full h-full rounded-2xl no-underline"
-        style={{ background: isActive ? '#2E933C' : 'rgba(255,255,255,0.08)' }}
+        style={{ background: isActive ? '#3d7a2a' : 'rgba(196,206,171,0.06)' }}
       >
-        <Icon className="w-5 h-5" style={{ color: isActive ? '#fff' : '#81C14B' }} />
+        <Icon className="w-5 h-5" style={{ color: isActive ? '#fff' : '#7bae4e' }} />
       </Link>
 
       <AnimatePresence>
@@ -185,7 +185,7 @@ function NavItem({
             exit={{ opacity: 0, x: -10 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="absolute left-full ml-4 top-1/2 -translate-y-1/2 whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium shadow-lg"
-            style={{ background: '#1a1a1a', color: '#81C14B' }}
+            style={{ background: '#1a2118', color: '#c4ceab' }}
           >
             {item.label}
           </motion.div>
@@ -218,9 +218,9 @@ function MobileNavItem({
       <Link
         to={item.href}
         className="flex items-center justify-center w-full h-full rounded-2xl no-underline"
-        style={{ background: isActive ? '#2E933C' : 'rgba(255,255,255,0.08)' }}
+        style={{ background: isActive ? '#3d7a2a' : 'rgba(196,206,171,0.06)' }}
       >
-        <Icon className="w-5 h-5" style={{ color: isActive ? '#fff' : '#81C14B' }} />
+        <Icon className="w-5 h-5" style={{ color: isActive ? '#fff' : '#7bae4e' }} />
       </Link>
     </motion.div>
   );

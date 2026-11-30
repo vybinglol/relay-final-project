@@ -1,9 +1,9 @@
-// GroupsPage.jsx — Browse and manage groups.
-// Groups are shared spaces where members post. Unlike Circle posts, group posts do NOT relay.
-
 import { useState } from 'react'
 import { useStore, useDispatch } from '../data/store'
 import { Users, LogIn, LogOut, MessageSquare } from 'lucide-react'
+
+const serifFont = "'Playfair Display', Georgia, serif"
+const font = "'Geist Variable', sans-serif"
 
 export default function GroupsPage() {
   const { groups, users, currentUserId, posts } = useStore()
@@ -16,17 +16,17 @@ export default function GroupsPage() {
   const displayedGroups = tab === 'mine' ? myGroups : otherGroups
 
   return (
-    <div style={{ padding: '32px 24px 48px', maxWidth: '560px', margin: '0 auto' }}>
+    <div style={{ padding: '36px 24px 48px', maxWidth: '560px', margin: '0 auto' }}>
       <h1 style={{
-        color: '#fff',
-        fontSize: '28px',
-        fontWeight: 700,
-        margin: '0 0 4px',
-        fontFamily: "'Common Place Demo', system-ui, sans-serif",
+        color: '#c4ceab',
+        fontSize: '32px',
+        fontWeight: 400,
+        margin: '0 0 6px',
+        fontFamily: serifFont,
       }}>
         Groups
       </h1>
-      <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: '14px', margin: '0 0 24px' }}>
+      <p style={{ color: 'rgba(196,206,171,0.35)', fontSize: '14px', margin: '0 0 28px', fontFamily: font }}>
         Shared spaces for your communities
       </p>
 
@@ -34,11 +34,11 @@ export default function GroupsPage() {
       <div style={{
         display: 'flex',
         gap: '4px',
-        background: 'rgba(255,255,255,0.03)',
-        border: '1px solid rgba(255,255,255,0.06)',
-        borderRadius: '14px',
+        background: '#111111',
+        border: '1px solid rgba(196,206,171,0.1)',
+        borderRadius: '50px',
         padding: '4px',
-        marginBottom: '24px',
+        marginBottom: '28px',
       }}>
         {[
           { key: 'mine', label: `My Groups (${myGroups.length})` },
@@ -50,15 +50,16 @@ export default function GroupsPage() {
             style={{
               flex: 1,
               padding: '10px',
-              borderRadius: '10px',
+              borderRadius: '50px',
               border: 'none',
-              fontSize: '13px',
+              fontSize: '12px',
               fontWeight: 600,
               cursor: 'pointer',
               transition: 'all 0.2s',
-              background: tab === t.key ? '#2E933C' : 'transparent',
-              color: tab === t.key ? '#fff' : 'rgba(255,255,255,0.4)',
-              letterSpacing: '0.01em',
+              background: tab === t.key ? '#3d7a2a' : 'transparent',
+              color: tab === t.key ? '#fff' : 'rgba(196,206,171,0.4)',
+              letterSpacing: '0.03em',
+              fontFamily: font,
             }}
           >
             {t.label}
@@ -71,8 +72,9 @@ export default function GroupsPage() {
         <div style={{
           textAlign: 'center',
           padding: '64px 24px',
-          color: 'rgba(255,255,255,0.25)',
+          color: 'rgba(196,206,171,0.25)',
           fontSize: '14px',
+          fontFamily: font,
         }}>
           {tab === 'mine'
             ? "You haven't joined any groups yet. Check out the Discover tab!"
@@ -93,21 +95,18 @@ export default function GroupsPage() {
               <div
                 key={group.id}
                 style={{
-                  background: 'rgba(255,255,255,0.03)',
-                  backdropFilter: 'blur(16px)',
-                  WebkitBackdropFilter: 'blur(16px)',
-                  border: '1px solid rgba(255,255,255,0.07)',
-                  borderRadius: '18px',
-                  padding: '20px 22px',
+                  background: '#111111',
+                  border: '1px solid rgba(196,206,171,0.1)',
+                  borderRadius: '20px',
+                  padding: '22px 24px',
                   transition: 'all 0.25s',
                 }}
               >
-                {/* Group header */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '14px' }}>
                   <div style={{
                     fontSize: '28px',
-                    background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.08)',
+                    background: 'rgba(196,206,171,0.06)',
+                    border: '1px solid rgba(196,206,171,0.1)',
                     borderRadius: '14px',
                     width: '50px',
                     height: '50px',
@@ -119,7 +118,7 @@ export default function GroupsPage() {
                     {group.emoji}
                   </div>
                   <div>
-                    <h3 style={{ color: '#fff', fontSize: '15px', fontWeight: 600, margin: '0 0 4px' }}>
+                    <h3 style={{ color: '#e8eee0', fontSize: '15px', fontWeight: 600, margin: '0 0 4px', fontFamily: font }}>
                       {group.name}
                     </h3>
                     <div style={{
@@ -127,7 +126,7 @@ export default function GroupsPage() {
                       alignItems: 'center',
                       gap: '12px',
                       fontSize: '12px',
-                      color: 'rgba(255,255,255,0.35)',
+                      color: 'rgba(196,206,171,0.35)',
                     }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                         <Users size={12} /> {group.members.length}
@@ -139,25 +138,24 @@ export default function GroupsPage() {
                   </div>
                 </div>
 
-                {/* Description */}
                 <p style={{
-                  color: 'rgba(255,255,255,0.45)',
+                  color: 'rgba(196,206,171,0.45)',
                   fontSize: '13px',
                   lineHeight: '1.6',
                   margin: '0 0 14px',
+                  fontFamily: font,
                 }}>
                   {group.description}
                 </p>
 
-                {/* Member avatars */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '2px', marginBottom: '16px' }}>
                   {memberAvatars.map(u => (
                     <div key={u.id} title={u.name} style={{
                       width: '28px',
                       height: '28px',
                       borderRadius: '8px',
-                      background: 'rgba(255,255,255,0.05)',
-                      border: '1px solid rgba(255,255,255,0.08)',
+                      background: 'rgba(196,206,171,0.05)',
+                      border: '1px solid rgba(196,206,171,0.08)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -169,7 +167,7 @@ export default function GroupsPage() {
                   {group.members.length > 4 && (
                     <span style={{
                       fontSize: '11px',
-                      color: 'rgba(255,255,255,0.3)',
+                      color: 'rgba(196,206,171,0.3)',
                       marginLeft: '6px',
                     }}>
                       +{group.members.length - 4} more
@@ -177,7 +175,6 @@ export default function GroupsPage() {
                   )}
                 </div>
 
-                {/* Join / Leave */}
                 <button
                   onClick={() =>
                     dispatch({
@@ -191,19 +188,22 @@ export default function GroupsPage() {
                     justifyContent: 'center',
                     gap: '7px',
                     width: '100%',
-                    padding: '10px',
-                    borderRadius: '12px',
+                    padding: '11px',
+                    borderRadius: '50px',
                     border: isMember
-                      ? '1px solid rgba(255,255,255,0.08)'
-                      : '1px solid rgba(129,193,75,0.25)',
+                      ? '1px solid rgba(196,206,171,0.08)'
+                      : '1px solid rgba(90,158,62,0.25)',
                     background: isMember
-                      ? 'rgba(255,255,255,0.03)'
-                      : 'rgba(129,193,75,0.08)',
-                    color: isMember ? 'rgba(255,255,255,0.4)' : '#81C14B',
-                    fontSize: '13px',
+                      ? 'rgba(196,206,171,0.03)'
+                      : 'rgba(61,122,42,0.1)',
+                    color: isMember ? 'rgba(196,206,171,0.4)' : '#7bae4e',
+                    fontSize: '12px',
                     fontWeight: 600,
                     cursor: 'pointer',
                     transition: 'all 0.2s',
+                    letterSpacing: '0.05em',
+                    textTransform: 'uppercase',
+                    fontFamily: font,
                   }}
                 >
                   {isMember ? <LogOut size={14} /> : <LogIn size={14} />}
@@ -215,16 +215,15 @@ export default function GroupsPage() {
         </div>
       )}
 
-      {/* No-relay info */}
       <div style={{
         marginTop: '32px',
-        background: 'rgba(255,255,255,0.02)',
-        border: '1px solid rgba(255,255,255,0.05)',
+        background: '#111111',
+        border: '1px solid rgba(196,206,171,0.1)',
         borderRadius: '16px',
         padding: '16px 20px',
       }}>
-        <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '12.5px', margin: 0, lineHeight: '1.7' }}>
-          <strong style={{ color: '#d97706' }}>Note:</strong> Posts made to a group stay in that group.
+        <p style={{ color: 'rgba(196,206,171,0.4)', fontSize: '12.5px', margin: 0, lineHeight: '1.7', fontFamily: font }}>
+          <strong style={{ color: '#c48a2a' }}>Note:</strong> Posts made to a group stay in that group.
           They don't relay beyond the group's members.
         </p>
       </div>

@@ -1,15 +1,13 @@
-// PostCard.jsx — A single post card shown in the feed.
-// Displays the post kind badge, author info, content, relay info, and response count.
-// Clicking the card opens the post detail modal.
-
 import { useStore } from '../data/store'
 import { Clock, MapPin, MessageCircle, Repeat2 } from 'lucide-react'
 
+const font = "'Geist Variable', sans-serif"
+
 const KIND_CONFIG = {
-  ask:    { label: 'Ask',    bg: '#2563eb', dot: '#60a5fa' },
-  offer:  { label: 'Offer',  bg: '#16a34a', dot: '#4ade80' },
-  notice: { label: 'Notice', bg: '#d97706', dot: '#fbbf24' },
-  event:  { label: 'Event',  bg: '#9333ea', dot: '#c084fc' },
+  ask:    { label: 'Ask',    bg: '#5b8dd9', dot: '#7ea8e6' },
+  offer:  { label: 'Offer',  bg: '#4a8c35', dot: '#7bae4e' },
+  notice: { label: 'Notice', bg: '#c48a2a', dot: '#d4a94a' },
+  event:  { label: 'Event',  bg: '#8b5ec4', dot: '#a883d4' },
 }
 
 function timeAgo(dateStr) {
@@ -38,24 +36,23 @@ export default function PostCard({ post, onClick }) {
       onClick={onClick}
       className="w-full text-left"
       style={{
-        background: 'rgba(255,255,255,0.03)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        border: '1px solid rgba(255,255,255,0.07)',
-        borderRadius: '18px',
+        background: '#111111',
+        border: '1px solid rgba(196,206,171,0.1)',
+        borderRadius: '20px',
         padding: '20px 22px',
         cursor: 'pointer',
         transition: 'all 0.25s ease',
+        fontFamily: font,
       }}
       onMouseEnter={e => {
-        e.currentTarget.style.background = 'rgba(129,193,75,0.05)'
-        e.currentTarget.style.borderColor = 'rgba(129,193,75,0.18)'
+        e.currentTarget.style.background = '#1a1a1a'
+        e.currentTarget.style.borderColor = 'rgba(90,158,62,0.2)'
         e.currentTarget.style.transform = 'translateY(-2px)'
         e.currentTarget.style.boxShadow = '0 8px 32px rgba(0,0,0,0.3)'
       }}
       onMouseLeave={e => {
-        e.currentTarget.style.background = 'rgba(255,255,255,0.03)'
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'
+        e.currentTarget.style.background = '#1c2127'
+        e.currentTarget.style.borderColor = 'rgba(196,206,171,0.1)'
         e.currentTarget.style.transform = 'translateY(0)'
         e.currentTarget.style.boxShadow = 'none'
       }}
@@ -68,7 +65,7 @@ export default function PostCard({ post, onClick }) {
           marginBottom: '12px',
           fontSize: '12px',
           fontWeight: 500,
-          color: 'rgba(129,193,75,0.8)',
+          color: 'rgba(123,174,78,0.8)',
           letterSpacing: '0.02em',
         }}>
           <Repeat2 size={13} />
@@ -76,15 +73,14 @@ export default function PostCard({ post, onClick }) {
         </div>
       )}
 
-      {/* Top row: author + kind badge */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '11px' }}>
           <div style={{
             width: '38px',
             height: '38px',
             borderRadius: '12px',
-            background: 'rgba(255,255,255,0.06)',
-            border: '1px solid rgba(255,255,255,0.08)',
+            background: 'rgba(196,206,171,0.06)',
+            border: '1px solid rgba(196,206,171,0.08)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -94,8 +90,8 @@ export default function PostCard({ post, onClick }) {
             {author?.avatar ?? '⚪'}
           </div>
           <div>
-            <div style={{ color: '#fff', fontWeight: 600, fontSize: '14px', letterSpacing: '0.01em' }}>{author?.name ?? 'Unknown'}</div>
-            <div style={{ color: 'rgba(255,255,255,0.35)', fontSize: '12px' }}>
+            <div style={{ color: '#e8eee0', fontWeight: 600, fontSize: '14px', letterSpacing: '0.01em' }}>{author?.name ?? 'Unknown'}</div>
+            <div style={{ color: 'rgba(196,206,171,0.35)', fontSize: '12px' }}>
               {author?.handle} · {timeAgo(post.createdAt)}
             </div>
           </div>
@@ -109,10 +105,10 @@ export default function PostCard({ post, onClick }) {
           border: `1px solid ${kind.bg}30`,
           color: kind.dot,
           padding: '4px 10px',
-          borderRadius: '8px',
-          fontSize: '11px',
+          borderRadius: '50px',
+          fontSize: '10px',
           fontWeight: 600,
-          letterSpacing: '0.04em',
+          letterSpacing: '0.08em',
           textTransform: 'uppercase',
           flexShrink: 0,
         }}>
@@ -121,12 +117,12 @@ export default function PostCard({ post, onClick }) {
         </span>
       </div>
 
-      <h3 style={{ color: '#fff', fontSize: '16px', fontWeight: 600, margin: '0 0 6px', lineHeight: '1.4' }}>
+      <h3 style={{ color: '#e8eee0', fontSize: '16px', fontWeight: 600, margin: '0 0 6px', lineHeight: '1.4' }}>
         {post.title}
       </h3>
 
       <p style={{
-        color: 'rgba(255,255,255,0.55)',
+        color: 'rgba(196,206,171,0.5)',
         fontSize: '13.5px',
         lineHeight: '1.6',
         margin: '0 0 14px',
@@ -145,7 +141,7 @@ export default function PostCard({ post, onClick }) {
           gap: '14px',
           marginBottom: '14px',
           fontSize: '12px',
-          color: '#c084fc',
+          color: '#a883d4',
         }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
             <Clock size={12} />
@@ -162,15 +158,14 @@ export default function PostCard({ post, onClick }) {
         </div>
       )}
 
-      {/* Footer */}
       <div style={{
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
         fontSize: '12px',
-        color: 'rgba(255,255,255,0.3)',
+        color: 'rgba(196,206,171,0.3)',
         paddingTop: '12px',
-        borderTop: '1px solid rgba(255,255,255,0.05)',
+        borderTop: '1px solid rgba(196,206,171,0.05)',
       }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
           {targetGroup ? `${targetGroup.emoji} ${targetGroup.name}` : '◉ Circle'}

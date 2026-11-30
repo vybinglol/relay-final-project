@@ -1,18 +1,17 @@
-// FeedPage.jsx — The main feed showing posts from your circle and groups.
-// Posts from your direct connections appear here, plus relayed posts (one hop).
-// You can filter by post kind (Ask, Offer, Notice, Event) or see everything.
-
 import { useState, useMemo } from 'react'
 import { useStore, useCircleIds } from '../data/store'
 import PostCard from '../components/PostCard'
 import PostDetailModal from '../components/PostDetailModal'
 
+const serifFont = "'Playfair Display', Georgia, serif"
+const font = "'Geist Variable', sans-serif"
+
 const FILTERS = [
   { key: 'all',    label: 'All' },
-  { key: 'ask',    label: 'Asks',    color: '#2563eb' },
-  { key: 'offer',  label: 'Offers',  color: '#16a34a' },
-  { key: 'notice', label: 'Notices', color: '#d97706' },
-  { key: 'event',  label: 'Events',  color: '#9333ea' },
+  { key: 'ask',    label: 'Asks',    color: '#5b8dd9' },
+  { key: 'offer',  label: 'Offers',  color: '#4a8c35' },
+  { key: 'notice', label: 'Notices', color: '#c48a2a' },
+  { key: 'event',  label: 'Events',  color: '#8b5ec4' },
 ]
 
 export default function FeedPage() {
@@ -41,19 +40,17 @@ export default function FeedPage() {
     : visiblePosts.filter(p => p.kind === filter)
 
   return (
-    <div style={{ padding: '32px 24px 48px', maxWidth: '640px', margin: '0 auto' }}>
-      {/* Page header */}
+    <div style={{ padding: '36px 24px 48px', maxWidth: '640px', margin: '0 auto' }}>
       <h1 style={{
-        color: '#fff',
-        fontSize: '28px',
-        fontWeight: 700,
-        margin: '0 0 4px',
-        fontFamily: "'Common Place Demo', system-ui, sans-serif",
-        letterSpacing: '0.01em',
+        color: '#c4ceab',
+        fontSize: '32px',
+        fontWeight: 400,
+        margin: '0 0 6px',
+        fontFamily: serifFont,
       }}>
         Feed
       </h1>
-      <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: '14px', margin: '0 0 24px', letterSpacing: '0.01em' }}>
+      <p style={{ color: 'rgba(196,206,171,0.35)', fontSize: '14px', margin: '0 0 28px', fontFamily: font }}>
         Posts from your circle and groups
       </p>
 
@@ -61,7 +58,7 @@ export default function FeedPage() {
       <div style={{
         display: 'flex',
         gap: '6px',
-        marginBottom: '24px',
+        marginBottom: '28px',
         overflowX: 'auto',
         paddingBottom: '4px',
       }}>
@@ -72,24 +69,25 @@ export default function FeedPage() {
               key={f.key}
               onClick={() => setFilter(f.key)}
               style={{
-                padding: '7px 15px',
-                borderRadius: '10px',
+                padding: '8px 16px',
+                borderRadius: '50px',
                 border: active
-                  ? `1px solid ${f.key === 'all' ? 'rgba(129,193,75,0.4)' : f.color + '50'}`
-                  : '1px solid rgba(255,255,255,0.08)',
-                fontSize: '12.5px',
+                  ? `1px solid ${f.key === 'all' ? 'rgba(90,158,62,0.4)' : f.color + '50'}`
+                  : '1px solid rgba(196,206,171,0.08)',
+                fontSize: '12px',
                 fontWeight: 600,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
                 transition: 'all 0.2s',
                 background: active
-                  ? (f.key === 'all' ? 'rgba(46,147,60,0.15)' : f.color + '15')
-                  : 'rgba(255,255,255,0.03)',
+                  ? (f.key === 'all' ? 'rgba(61,122,42,0.15)' : f.color + '15')
+                  : 'rgba(196,206,171,0.03)',
                 color: active
-                  ? (f.key === 'all' ? '#81C14B' : f.color.replace('#', '#'))
-                  : 'rgba(255,255,255,0.45)',
-                letterSpacing: '0.03em',
-                backdropFilter: 'blur(8px)',
+                  ? (f.key === 'all' ? '#7bae4e' : f.color)
+                  : 'rgba(196,206,171,0.4)',
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+                fontFamily: font,
               }}
             >
               {f.label}
@@ -104,8 +102,9 @@ export default function FeedPage() {
           <div style={{
             textAlign: 'center',
             padding: '64px 24px',
-            color: 'rgba(255,255,255,0.25)',
+            color: 'rgba(196,206,171,0.25)',
             fontSize: '14px',
+            fontFamily: font,
           }}>
             <div style={{ fontSize: '36px', marginBottom: '12px', opacity: 0.4 }}>◉</div>
             No posts to show. Try a different filter or connect with more people!

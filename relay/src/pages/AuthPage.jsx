@@ -1,12 +1,10 @@
-// AuthPage.jsx — Login / Sign-up screen inspired by ReactBits Auth 2 block.
-// Split layout: left panel shows Relay branding over a DarkVeil background,
-// right panel has the auth form that toggles between sign-in and sign-up modes.
-// No real auth yet — submitting just navigates to the feed.
-
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { DarkVeil } from '../components/DarkVeil'
 import { Eye, EyeOff, ArrowLeft } from 'lucide-react'
+
+const font = "'Geist Variable', sans-serif"
+const serifFont = "'Playfair Display', Georgia, serif"
 
 export default function AuthPage() {
   const navigate = useNavigate()
@@ -28,10 +26,10 @@ export default function AuthPage() {
     <div style={{
       display: 'flex',
       minHeight: '100svh',
-      background: '#000',
+      background: '#0d120e',
     }}>
 
-      {/* ── Left panel: branding + DarkVeil ── */}
+      {/* Left panel: branding + DarkVeil */}
       <div
         className="hidden md:flex"
         style={{
@@ -44,10 +42,10 @@ export default function AuthPage() {
       >
         <div style={{ position: 'absolute', inset: 0 }}>
           <DarkVeil
-            color="#2E933C"
-            speed={1.2}
-            brightness={0.7}
-            glow={0.6}
+            color="#2a5c1e"
+            speed={0.8}
+            brightness={0.5}
+            glow={0.4}
             grain={0.04}
             quality={0.5}
             mouseInteraction={false}
@@ -60,7 +58,7 @@ export default function AuthPage() {
               width: '40px',
               height: '40px',
               borderRadius: '12px',
-              background: '#2E933C',
+              background: '#3d7a2a',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -72,7 +70,7 @@ export default function AuthPage() {
               R
             </div>
             <span style={{
-              color: '#fff',
+              color: '#c4ceab',
               fontSize: '20px',
               fontWeight: 700,
               fontFamily: "'Common Place Demo', system-ui, sans-serif",
@@ -82,30 +80,31 @@ export default function AuthPage() {
           </div>
         </div>
 
-        <div style={{ position: 'relative', zIndex: 1, padding: '40px' }}>
+        <div style={{ position: 'relative', zIndex: 1, padding: '40px 40px 56px' }}>
           <h2 style={{
-            color: '#fff',
-            fontSize: '36px',
-            fontWeight: 700,
+            color: '#c4ceab',
+            fontSize: '38px',
+            fontWeight: 400,
             lineHeight: 1.2,
-            margin: '0 0 12px',
-            fontFamily: "'Common Place Demo', system-ui, sans-serif",
-            textShadow: '0 2px 20px rgba(0,0,0,0.8)',
+            margin: '0 0 16px',
+            fontFamily: serifFont,
           }}>
             Good things travel through good people.
           </h2>
           <p style={{
-            color: 'rgba(255,255,255,0.45)',
-            fontSize: '14px',
+            color: 'rgba(196,206,171,0.4)',
+            fontSize: '13px',
             margin: 0,
-            textShadow: '0 1px 10px rgba(0,0,0,0.6)',
+            letterSpacing: '0.02em',
+            fontFamily: font,
+            lineHeight: 1.7,
           }}>
             Circle-based networking — post to your connections, relay one hop further.
           </p>
         </div>
       </div>
 
-      {/* ── Right panel: auth form ── */}
+      {/* Right panel: auth form */}
       <div
         className="w-full md:w-1/2"
         style={{
@@ -115,6 +114,7 @@ export default function AuthPage() {
           justifyContent: 'center',
           padding: '40px 24px',
           position: 'relative',
+          background: '#111810',
         }}
       >
         <button
@@ -128,14 +128,16 @@ export default function AuthPage() {
             gap: '6px',
             background: 'none',
             border: 'none',
-            color: 'rgba(255,255,255,0.35)',
+            color: 'rgba(196,206,171,0.3)',
             fontSize: '13px',
             cursor: 'pointer',
             padding: 0,
+            fontFamily: font,
+            letterSpacing: '0.05em',
             transition: 'color 0.2s',
           }}
-          onMouseEnter={e => e.currentTarget.style.color = 'rgba(255,255,255,0.6)'}
-          onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.35)'}
+          onMouseEnter={e => e.currentTarget.style.color = 'rgba(196,206,171,0.6)'}
+          onMouseLeave={e => e.currentTarget.style.color = 'rgba(196,206,171,0.3)'}
         >
           <ArrowLeft size={15} /> Back
         </button>
@@ -146,7 +148,7 @@ export default function AuthPage() {
             width: '36px',
             height: '36px',
             borderRadius: '10px',
-            background: '#2E933C',
+            background: '#3d7a2a',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -158,7 +160,7 @@ export default function AuthPage() {
             R
           </div>
           <span style={{
-            color: '#fff',
+            color: '#c4ceab',
             fontSize: '18px',
             fontWeight: 700,
             fontFamily: "'Common Place Demo', system-ui, sans-serif",
@@ -169,27 +171,28 @@ export default function AuthPage() {
 
         <div style={{ width: '100%', maxWidth: '400px' }}>
           <h1 style={{
-            color: '#fff',
-            fontSize: '30px',
-            fontWeight: 700,
-            margin: '0 0 6px',
-            fontFamily: "'Common Place Demo', system-ui, sans-serif",
+            color: '#c4ceab',
+            fontSize: '32px',
+            fontWeight: 400,
+            margin: '0 0 8px',
+            fontFamily: serifFont,
           }}>
-            {isSignUp ? 'Create account' : 'Sign in'}
+            {isSignUp ? 'Create account' : 'Welcome back'}
           </h1>
           <p style={{
-            color: 'rgba(255,255,255,0.35)',
+            color: 'rgba(196,206,171,0.35)',
             fontSize: '14px',
-            margin: '0 0 32px',
+            margin: '0 0 36px',
+            fontFamily: font,
           }}>
             {isSignUp
               ? 'Start connecting with the people around you.'
-              : 'Welcome back to Relay.'
+              : 'Sign in to your Relay account.'
             }
           </p>
 
           {/* OAuth buttons */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '28px' }}>
             <OAuthButton
               label={isSignUp ? 'Sign up with Apple' : 'Sign in with Apple'}
               icon={<AppleIcon />}
@@ -207,15 +210,15 @@ export default function AuthPage() {
             display: 'flex',
             alignItems: 'center',
             gap: '16px',
-            marginBottom: '24px',
+            marginBottom: '28px',
           }}>
-            <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
-            <span style={{ color: 'rgba(255,255,255,0.25)', fontSize: '12px', letterSpacing: '0.03em' }}>or</span>
-            <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
+            <div style={{ flex: 1, height: '1px', background: 'rgba(196,206,171,0.08)' }} />
+            <span style={{ color: 'rgba(196,206,171,0.25)', fontSize: '11px', letterSpacing: '0.1em', textTransform: 'uppercase', fontFamily: font }}>or</span>
+            <div style={{ flex: 1, height: '1px', background: 'rgba(196,206,171,0.08)' }} />
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {isSignUp && (
               <div>
                 <label style={labelStyle}>Name</label>
@@ -260,14 +263,14 @@ export default function AuthPage() {
                     transform: 'translateY(-50%)',
                     background: 'none',
                     border: 'none',
-                    color: 'rgba(255,255,255,0.25)',
+                    color: 'rgba(196,206,171,0.25)',
                     cursor: 'pointer',
                     padding: '4px',
                     display: 'flex',
                     transition: 'color 0.2s',
                   }}
-                  onMouseEnter={e => e.currentTarget.style.color = 'rgba(255,255,255,0.5)'}
-                  onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.25)'}
+                  onMouseEnter={e => e.currentTarget.style.color = 'rgba(196,206,171,0.5)'}
+                  onMouseLeave={e => e.currentTarget.style.color = 'rgba(196,206,171,0.25)'}
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
@@ -278,20 +281,28 @@ export default function AuthPage() {
               type="submit"
               style={{
                 width: '100%',
-                padding: '13px',
-                borderRadius: '12px',
+                padding: '14px',
+                borderRadius: '50px',
                 border: 'none',
-                fontSize: '14px',
+                fontSize: '13px',
                 fontWeight: 600,
                 cursor: 'pointer',
-                background: '#fff',
-                color: '#000',
+                background: '#3d7a2a',
+                color: '#fff',
                 marginTop: '4px',
-                transition: 'opacity 0.2s',
-                letterSpacing: '0.01em',
+                transition: 'all 0.3s ease',
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                fontFamily: font,
               }}
-              onMouseEnter={e => e.currentTarget.style.opacity = '0.88'}
-              onMouseLeave={e => e.currentTarget.style.opacity = '1'}
+              onMouseEnter={e => {
+                e.currentTarget.style.background = '#4a8c35'
+                e.currentTarget.style.boxShadow = '0 4px 20px rgba(61,122,42,0.3)'
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.background = '#3d7a2a'
+                e.currentTarget.style.boxShadow = 'none'
+              }}
             >
               {isSignUp ? 'Create account' : 'Sign in'}
             </button>
@@ -304,15 +315,16 @@ export default function AuthPage() {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: 'rgba(129,193,75,0.7)',
+                  color: 'rgba(196,206,171,0.5)',
                   fontSize: '13px',
                   cursor: 'pointer',
                   textDecoration: 'underline',
                   textUnderlineOffset: '3px',
+                  fontFamily: font,
                   transition: 'color 0.2s',
                 }}
-                onMouseEnter={e => e.currentTarget.style.color = '#81C14B'}
-                onMouseLeave={e => e.currentTarget.style.color = 'rgba(129,193,75,0.7)'}
+                onMouseEnter={e => e.currentTarget.style.color = '#c4ceab'}
+                onMouseLeave={e => e.currentTarget.style.color = 'rgba(196,206,171,0.5)'}
               >
                 Forgot password?
               </button>
@@ -322,8 +334,9 @@ export default function AuthPage() {
           <p style={{
             textAlign: 'center',
             marginTop: '16px',
-            color: 'rgba(255,255,255,0.35)',
+            color: 'rgba(196,206,171,0.3)',
             fontSize: '13px',
+            fontFamily: font,
           }}>
             {isSignUp ? 'Already have an account?' : 'No account?'}{' '}
             <button
@@ -331,12 +344,13 @@ export default function AuthPage() {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#fff',
+                color: '#c4ceab',
                 fontSize: '13px',
                 fontWeight: 600,
                 cursor: 'pointer',
                 textDecoration: 'underline',
                 textUnderlineOffset: '3px',
+                fontFamily: font,
               }}
             >
               {isSignUp ? 'Sign in' : 'Sign up'}
@@ -350,23 +364,26 @@ export default function AuthPage() {
 
 const labelStyle = {
   display: 'block',
-  color: 'rgba(255,255,255,0.4)',
-  fontSize: '12px',
-  fontWeight: 500,
+  color: 'rgba(196,206,171,0.4)',
+  fontSize: '11px',
+  fontWeight: 600,
   marginBottom: '6px',
-  letterSpacing: '0.02em',
+  letterSpacing: '0.1em',
+  textTransform: 'uppercase',
+  fontFamily: "'Geist Variable', sans-serif",
 }
 
 const inputStyle = {
   width: '100%',
-  padding: '12px 14px',
-  borderRadius: '12px',
-  border: '1px solid rgba(255,255,255,0.1)',
-  background: 'rgba(255,255,255,0.04)',
-  color: '#fff',
+  padding: '13px 16px',
+  borderRadius: '14px',
+  border: '1px solid rgba(196,206,171,0.1)',
+  background: 'rgba(196,206,171,0.04)',
+  color: '#e8eee0',
   fontSize: '14px',
   outline: 'none',
   boxSizing: 'border-box',
+  fontFamily: "'Geist Variable', sans-serif",
   transition: 'border-color 0.2s, box-shadow 0.2s',
 }
 
@@ -380,23 +397,24 @@ function OAuthButton({ label, icon, onClick }) {
         justifyContent: 'center',
         gap: '10px',
         width: '100%',
-        padding: '12px',
-        borderRadius: '12px',
-        border: '1px solid rgba(255,255,255,0.1)',
-        background: 'rgba(255,255,255,0.03)',
-        color: '#fff',
-        fontSize: '13.5px',
+        padding: '13px',
+        borderRadius: '14px',
+        border: '1px solid rgba(196,206,171,0.1)',
+        background: 'rgba(196,206,171,0.03)',
+        color: '#c4ceab',
+        fontSize: '13px',
         fontWeight: 500,
         cursor: 'pointer',
+        fontFamily: "'Geist Variable', sans-serif",
         transition: 'all 0.2s',
       }}
       onMouseEnter={e => {
-        e.currentTarget.style.background = 'rgba(255,255,255,0.07)'
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)'
+        e.currentTarget.style.background = 'rgba(196,206,171,0.07)'
+        e.currentTarget.style.borderColor = 'rgba(196,206,171,0.18)'
       }}
       onMouseLeave={e => {
-        e.currentTarget.style.background = 'rgba(255,255,255,0.03)'
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'
+        e.currentTarget.style.background = 'rgba(196,206,171,0.03)'
+        e.currentTarget.style.borderColor = 'rgba(196,206,171,0.1)'
       }}
     >
       {icon}

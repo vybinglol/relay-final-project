@@ -128,15 +128,13 @@
 
 body {
   margin: 0;
-  /* force black background regardless of light/dark mode */
-  background: #000;
+  background: #0d120e;
 }
 
 #root {
-  /* full viewport width so AstralShell can fill the page */
   width: 100%;
   min-height: 100svh;
-  background: #000;
+  background: #0d120e;
 }
 
 h1,
@@ -273,8 +271,8 @@ code {
 /* Smooth focus ring on all inputs/textareas in the app */
 input:focus,
 textarea:focus {
-  border-color: rgba(129, 193, 75, 0.4) !important;
-  box-shadow: 0 0 0 3px rgba(129, 193, 75, 0.1) !important;
+  border-color: rgba(90, 158, 62, 0.4) !important;
+  box-shadow: 0 0 0 3px rgba(90, 158, 62, 0.1) !important;
 }
 
 /* Thin scrollbar that doesn't fight the dark theme */
@@ -294,7 +292,7 @@ textarea:focus {
 
 /* Selection color to match brand */
 ::selection {
-  background: rgba(129, 193, 75, 0.3);
+  background: rgba(90, 158, 62, 0.3);
   color: #fff;
 }
 

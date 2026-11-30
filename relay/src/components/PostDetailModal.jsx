@@ -1,6 +1,3 @@
-// PostDetailModal.jsx — Full-screen overlay that shows a post's details and its responses.
-// Users can write and submit a response, or report/block the author from here.
-
 import { useState } from 'react'
 import { useStore, useDispatch } from '../data/store'
 import {
@@ -8,11 +5,13 @@ import {
   Flag, ShieldBan, Send, MoreHorizontal,
 } from 'lucide-react'
 
+const font = "'Geist Variable', sans-serif"
+
 const KIND_CONFIG = {
-  ask:    { label: 'Ask',    bg: '#2563eb', dot: '#60a5fa' },
-  offer:  { label: 'Offer',  bg: '#16a34a', dot: '#4ade80' },
-  notice: { label: 'Notice', bg: '#d97706', dot: '#fbbf24' },
-  event:  { label: 'Event',  bg: '#9333ea', dot: '#c084fc' },
+  ask:    { label: 'Ask',    bg: '#5b8dd9', dot: '#7ea8e6' },
+  offer:  { label: 'Offer',  bg: '#4a8c35', dot: '#7bae4e' },
+  notice: { label: 'Notice', bg: '#c48a2a', dot: '#d4a94a' },
+  event:  { label: 'Event',  bg: '#8b5ec4', dot: '#a883d4' },
 }
 
 export default function PostDetailModal({ post, onClose }) {
@@ -60,7 +59,7 @@ export default function PostDetailModal({ post, onClose }) {
         position: 'fixed',
         inset: 0,
         zIndex: 100,
-        background: 'rgba(0,0,0,0.75)',
+        background: 'rgba(13,18,14,0.8)',
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
         display: 'flex',
@@ -72,11 +71,9 @@ export default function PostDetailModal({ post, onClose }) {
       <div
         onClick={e => e.stopPropagation()}
         style={{
-          background: 'rgba(14,14,14,0.95)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          border: '1px solid rgba(255,255,255,0.08)',
-          borderRadius: '22px',
+          background: '#111111',
+          border: '1px solid rgba(196,206,171,0.1)',
+          borderRadius: '24px',
           width: '100%',
           maxWidth: '560px',
           maxHeight: '85vh',
@@ -84,6 +81,7 @@ export default function PostDetailModal({ post, onClose }) {
           flexDirection: 'column',
           overflow: 'hidden',
           boxShadow: '0 24px 80px rgba(0,0,0,0.6)',
+          fontFamily: font,
         }}
       >
         {/* Header bar */}
@@ -92,7 +90,7 @@ export default function PostDetailModal({ post, onClose }) {
           justifyContent: 'space-between',
           alignItems: 'center',
           padding: '16px 20px',
-          borderBottom: '1px solid rgba(255,255,255,0.06)',
+          borderBottom: '1px solid rgba(196,206,171,0.06)',
         }}>
           <span style={{
             display: 'inline-flex',
@@ -102,10 +100,10 @@ export default function PostDetailModal({ post, onClose }) {
             border: `1px solid ${kind.bg}30`,
             color: kind.dot,
             padding: '5px 12px',
-            borderRadius: '8px',
-            fontSize: '12px',
+            borderRadius: '50px',
+            fontSize: '11px',
             fontWeight: 600,
-            letterSpacing: '0.04em',
+            letterSpacing: '0.08em',
             textTransform: 'uppercase',
           }}>
             <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: kind.dot }} />
@@ -118,11 +116,11 @@ export default function PostDetailModal({ post, onClose }) {
                 <button
                   onClick={() => setShowMenu(!showMenu)}
                   style={{
-                    background: 'rgba(255,255,255,0.06)',
-                    border: '1px solid rgba(255,255,255,0.08)',
+                    background: 'rgba(196,206,171,0.06)',
+                    border: '1px solid rgba(196,206,171,0.08)',
                     borderRadius: '10px',
                     padding: '7px 9px',
-                    color: 'rgba(255,255,255,0.5)',
+                    color: 'rgba(196,206,171,0.5)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -138,9 +136,9 @@ export default function PostDetailModal({ post, onClose }) {
                     right: 0,
                     top: '100%',
                     marginTop: '6px',
-                    background: 'rgba(22,22,22,0.98)',
+                    background: 'rgba(20,26,19,0.98)',
                     backdropFilter: 'blur(20px)',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    border: '1px solid rgba(196,206,171,0.1)',
                     borderRadius: '14px',
                     padding: '4px',
                     minWidth: '170px',
@@ -157,14 +155,14 @@ export default function PostDetailModal({ post, onClose }) {
                         padding: '10px 14px',
                         background: 'none',
                         border: 'none',
-                        color: '#fbbf24',
+                        color: '#d4a94a',
                         cursor: 'pointer',
                         borderRadius: '10px',
                         fontSize: '13px',
                         fontWeight: 500,
                         transition: 'background 0.15s',
                       }}
-                      onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
+                      onMouseEnter={e => e.currentTarget.style.background = 'rgba(196,206,171,0.05)'}
                       onMouseLeave={e => e.currentTarget.style.background = 'none'}
                     >
                       <Flag size={14} /> Report post
@@ -179,14 +177,14 @@ export default function PostDetailModal({ post, onClose }) {
                         padding: '10px 14px',
                         background: 'none',
                         border: 'none',
-                        color: '#f87171',
+                        color: '#e07070',
                         cursor: 'pointer',
                         borderRadius: '10px',
                         fontSize: '13px',
                         fontWeight: 500,
                         transition: 'background 0.15s',
                       }}
-                      onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
+                      onMouseEnter={e => e.currentTarget.style.background = 'rgba(196,206,171,0.05)'}
                       onMouseLeave={e => e.currentTarget.style.background = 'none'}
                     >
                       <ShieldBan size={14} /> Block user
@@ -199,11 +197,11 @@ export default function PostDetailModal({ post, onClose }) {
             <button
               onClick={onClose}
               style={{
-                background: 'rgba(255,255,255,0.06)',
-                border: '1px solid rgba(255,255,255,0.08)',
+                background: 'rgba(196,206,171,0.06)',
+                border: '1px solid rgba(196,206,171,0.08)',
                 borderRadius: '10px',
                 padding: '7px',
-                color: 'rgba(255,255,255,0.5)',
+                color: 'rgba(196,206,171,0.5)',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -219,12 +217,12 @@ export default function PostDetailModal({ post, onClose }) {
         <div style={{ flex: 1, overflowY: 'auto', padding: '22px' }}>
           {reported && (
             <div style={{
-              background: 'rgba(251,191,36,0.08)',
-              border: '1px solid rgba(251,191,36,0.2)',
+              background: 'rgba(196,138,42,0.08)',
+              border: '1px solid rgba(196,138,42,0.2)',
               borderRadius: '12px',
               padding: '12px 16px',
               marginBottom: '18px',
-              color: '#fbbf24',
+              color: '#d4a94a',
               fontSize: '13px',
               fontWeight: 500,
             }}>
@@ -236,21 +234,20 @@ export default function PostDetailModal({ post, onClose }) {
             <div style={{
               display: 'flex', alignItems: 'center', gap: '6px',
               marginBottom: '14px', fontSize: '12px', fontWeight: 500,
-              color: 'rgba(129,193,75,0.8)',
+              color: 'rgba(123,174,78,0.8)',
             }}>
               <Repeat2 size={13} />
               <span>Relayed by {relayer.name}</span>
             </div>
           )}
 
-          {/* Author info */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
             <div style={{
               width: '44px',
               height: '44px',
               borderRadius: '14px',
-              background: 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.08)',
+              background: 'rgba(196,206,171,0.06)',
+              border: '1px solid rgba(196,206,171,0.08)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -260,34 +257,34 @@ export default function PostDetailModal({ post, onClose }) {
               {author?.avatar ?? '⚪'}
             </div>
             <div>
-              <div style={{ color: '#fff', fontWeight: 600, fontSize: '15px' }}>{author?.name}</div>
-              <div style={{ color: 'rgba(255,255,255,0.35)', fontSize: '13px' }}>{author?.handle}</div>
+              <div style={{ color: '#e8eee0', fontWeight: 600, fontSize: '15px' }}>{author?.name}</div>
+              <div style={{ color: 'rgba(196,206,171,0.35)', fontSize: '13px' }}>{author?.handle}</div>
             </div>
           </div>
 
-          <h2 style={{ color: '#fff', fontSize: '20px', fontWeight: 700, margin: '0 0 10px', lineHeight: '1.3' }}>
+          <h2 style={{ color: '#e8eee0', fontSize: '20px', fontWeight: 700, margin: '0 0 10px', lineHeight: '1.3' }}>
             {post.title}
           </h2>
-          <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '14.5px', lineHeight: '1.7', margin: '0 0 20px' }}>
+          <p style={{ color: 'rgba(196,206,171,0.55)', fontSize: '14.5px', lineHeight: '1.7', margin: '0 0 20px' }}>
             {post.body}
           </p>
 
           {post.kind === 'event' && post.eventDate && (
             <div style={{
-              background: 'rgba(147,51,234,0.08)',
-              border: '1px solid rgba(147,51,234,0.15)',
+              background: 'rgba(139,94,196,0.08)',
+              border: '1px solid rgba(139,94,196,0.15)',
               borderRadius: '14px',
               padding: '14px 16px',
               marginBottom: '20px',
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#c084fc', fontSize: '13px', fontWeight: 500, marginBottom: post.eventLocation ? '8px' : 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#a883d4', fontSize: '13px', fontWeight: 500, marginBottom: post.eventLocation ? '8px' : 0 }}>
                 <Clock size={14} />
                 {new Date(post.eventDate).toLocaleDateString('en-US', {
                   weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
                 })}
               </div>
               {post.eventLocation && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#c084fc', fontSize: '13px', fontWeight: 500 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#a883d4', fontSize: '13px', fontWeight: 500 }}>
                   <MapPin size={14} />
                   {post.eventLocation}
                 </div>
@@ -296,10 +293,10 @@ export default function PostDetailModal({ post, onClose }) {
           )}
 
           {/* Responses */}
-          <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '18px' }}>
+          <div style={{ borderTop: '1px solid rgba(196,206,171,0.06)', paddingTop: '18px' }}>
             <div style={{
               display: 'flex', alignItems: 'center', gap: '6px',
-              color: 'rgba(255,255,255,0.4)', fontSize: '13px', fontWeight: 600, marginBottom: '14px',
+              color: 'rgba(196,206,171,0.4)', fontSize: '13px', fontWeight: 600, marginBottom: '14px',
               letterSpacing: '0.02em',
             }}>
               <MessageCircle size={14} />
@@ -307,7 +304,7 @@ export default function PostDetailModal({ post, onClose }) {
             </div>
 
             {post.responses.length === 0 && (
-              <p style={{ color: 'rgba(255,255,255,0.25)', fontSize: '13px', fontStyle: 'italic' }}>
+              <p style={{ color: 'rgba(196,206,171,0.25)', fontSize: '13px', fontStyle: 'italic' }}>
                 No responses yet. Be the first!
               </p>
             )}
@@ -316,8 +313,8 @@ export default function PostDetailModal({ post, onClose }) {
               const respUser = users.find(u => u.id === resp.userId)
               return (
                 <div key={i} style={{
-                  background: 'rgba(255,255,255,0.03)',
-                  border: '1px solid rgba(255,255,255,0.05)',
+                  background: '#1a1a1a',
+                  border: '1px solid rgba(196,206,171,0.08)',
                   borderRadius: '14px',
                   padding: '14px',
                   marginBottom: '8px',
@@ -327,7 +324,7 @@ export default function PostDetailModal({ post, onClose }) {
                       width: '26px',
                       height: '26px',
                       borderRadius: '8px',
-                      background: 'rgba(255,255,255,0.06)',
+                      background: 'rgba(196,206,171,0.06)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -335,11 +332,11 @@ export default function PostDetailModal({ post, onClose }) {
                     }}>
                       {respUser?.avatar ?? '⚪'}
                     </div>
-                    <span style={{ color: '#fff', fontSize: '13px', fontWeight: 600 }}>
+                    <span style={{ color: '#e8eee0', fontSize: '13px', fontWeight: 600 }}>
                       {respUser?.name ?? 'Unknown'}
                     </span>
                   </div>
-                  <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: '13.5px', lineHeight: '1.5', margin: 0 }}>
+                  <p style={{ color: 'rgba(196,206,171,0.5)', fontSize: '13.5px', lineHeight: '1.5', margin: 0 }}>
                     {resp.message}
                   </p>
                 </div>
@@ -350,11 +347,11 @@ export default function PostDetailModal({ post, onClose }) {
 
         {/* Response input */}
         <div style={{
-          borderTop: '1px solid rgba(255,255,255,0.06)',
+          borderTop: '1px solid rgba(196,206,171,0.06)',
           padding: '14px 18px',
           display: 'flex',
           gap: '10px',
-          background: 'rgba(0,0,0,0.3)',
+          background: 'rgba(13,18,14,0.5)',
         }}>
           <input
             type="text"
@@ -364,11 +361,11 @@ export default function PostDetailModal({ post, onClose }) {
             onKeyDown={e => e.key === 'Enter' && handleSendResponse()}
             style={{
               flex: 1,
-              background: 'rgba(255,255,255,0.05)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              borderRadius: '12px',
+              background: 'rgba(196,206,171,0.05)',
+              border: '1px solid rgba(196,206,171,0.08)',
+              borderRadius: '14px',
               padding: '11px 14px',
-              color: '#fff',
+              color: '#e8eee0',
               fontSize: '13.5px',
               outline: 'none',
             }}
@@ -377,11 +374,11 @@ export default function PostDetailModal({ post, onClose }) {
             onClick={handleSendResponse}
             disabled={!responseText.trim()}
             style={{
-              background: responseText.trim() ? '#2E933C' : 'rgba(255,255,255,0.06)',
+              background: responseText.trim() ? '#3d7a2a' : 'rgba(196,206,171,0.06)',
               border: 'none',
-              borderRadius: '12px',
+              borderRadius: '14px',
               padding: '11px 14px',
-              color: responseText.trim() ? '#fff' : 'rgba(255,255,255,0.25)',
+              color: responseText.trim() ? '#fff' : 'rgba(196,206,171,0.25)',
               cursor: responseText.trim() ? 'pointer' : 'default',
               transition: 'all 0.2s',
               display: 'flex',
