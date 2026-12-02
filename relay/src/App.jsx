@@ -1,7 +1,8 @@
-import { Routes, Route, useNavigate } from 'react-router-dom'
+import { Routes, Route, useNavigate, Navigate } from 'react-router-dom'
 import './App.css'
 import MeshLettering from './components/react-bits/mesh-lettering'
 import AstralShell from './components/react-bits/astral-shell'
+import { AuthProvider, useAuth } from './data/AuthContext'
 import { StoreProvider } from './data/store'
 import MainLayout from './layouts/MainLayout'
 import FeedPage from './pages/FeedPage'
@@ -13,6 +14,21 @@ import AuthPage from './pages/AuthPage'
 
 const font = "'Geist Variable', sans-serif"
 const serifFont = "'Playfair Display', Georgia, serif"
+
+function ProtectedRoute({ children }) {
+  const { user, loading } = useAuth()
+  if (loading) return (
+    <div style={{
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      height: '100svh', background: '#0d120e', color: '#c4ceab',
+      fontFamily: font, fontSize: '14px',
+    }}>
+      Loading...
+    </div>
+  )
+  if (!user) return <Navigate to="/auth" replace />
+  return children
+}
 
 function LandingPage() {
   const navigate = useNavigate()
@@ -244,19 +260,25 @@ function LandingPage() {
 
 function App() {
   return (
-    <StoreProvider>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/auth" element={<AuthPage />} />
-        <Route element={<MainLayout />}>
-          <Route path="/feed"    element={<FeedPage />} />
-          <Route path="/groups"  element={<GroupsPage />} />
-          <Route path="/circle"  element={<CirclePage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/post"    element={<PostPage />} />
-        </Route>
-      </Routes>
-    </StoreProvider>
+    <AuthProvider>
+      <StoreProvider>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route element={
+            <ProtectedRoute>
+              <MainLayout />
+            </ProtectedRoute>
+          }>
+            <Route path="/feed"    element={<FeedPage />} />
+            <Route path="/groups"  element={<GroupsPage />} />
+            <Route path="/circle"  element={<CirclePage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/post"    element={<PostPage />} />
+          </Route>
+        </Routes>
+      </StoreProvider>
+    </AuthProvider>
   )
 }
 

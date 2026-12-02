@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { useStore, useDispatch } from '../data/store'
+import { useStore, useCircleIds } from '../data/store'
 import {
   X, Clock, MapPin, Repeat2, MessageCircle,
-  Flag, ShieldBan, Send, MoreHorizontal,
+  Flag, ShieldBan, Send, MoreHorizontal, UserPlus,
 } from 'lucide-react'
 
 const font = "'Geist Variable', sans-serif"
@@ -15,8 +15,8 @@ const KIND_CONFIG = {
 }
 
 export default function PostDetailModal({ post, onClose }) {
-  const { users, currentUserId } = useStore()
-  const dispatch = useDispatch()
+  const { users, currentUserId, addResponse, blockUser, relayPost, sendRequestToUser } = useStore()
+  const circleIds = useCircleIds()
   const [responseText, setResponseText] = useState('')
   const [showMenu, setShowMenu] = useState(false)
   const [reported, setReported] = useState(false)
@@ -27,23 +27,19 @@ export default function PostDetailModal({ post, onClose }) {
   const kind = KIND_CONFIG[post.kind] ?? KIND_CONFIG.notice
   const relayer = post.relayedBy ? users.find(u => u.id === post.relayedBy) : null
   const isOwnPost = post.authorId === currentUserId
+  const canRelay = !isOwnPost && !post.relayedBy
+  const canConnect = !isOwnPost && post.relayedBy && !circleIds.includes(post.authorId)
+  const [relayed, setRelayed] = useState(false)
+  const [connectStatus, setConnectStatus] = useState(null)
 
-  function handleSendResponse() {
+  async function handleSendResponse() {
     if (!responseText.trim()) return
-    dispatch({
-      type: 'ADD_RESPONSE',
-      postId: post.id,
-      response: {
-        userId: currentUserId,
-        message: responseText.trim(),
-        createdAt: new Date().toISOString(),
-      },
-    })
+    await addResponse(post.id, responseText.trim())
     setResponseText('')
   }
 
-  function handleBlock() {
-    dispatch({ type: 'BLOCK_USER', userId: post.authorId })
+  async function handleBlock() {
+    await blockUser(post.authorId)
     onClose()
   }
 
@@ -111,6 +107,34 @@ export default function PostDetailModal({ post, onClose }) {
           </span>
 
           <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+            {canRelay && (
+              <button
+                onClick={async () => {
+                  await relayPost(post)
+                  setRelayed(true)
+                }}
+                disabled={relayed}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  background: relayed ? 'rgba(123,174,78,0.12)' : 'rgba(123,174,78,0.08)',
+                  border: `1px solid ${relayed ? 'rgba(123,174,78,0.3)' : 'rgba(123,174,78,0.15)'}`,
+                  borderRadius: '50px',
+                  padding: '7px 14px',
+                  color: relayed ? '#7bae4e' : 'rgba(123,174,78,0.8)',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: relayed ? 'default' : 'pointer',
+                  transition: 'all 0.2s',
+                  letterSpacing: '0.03em',
+                  fontFamily: font,
+                }}
+              >
+                <Repeat2 size={14} />
+                {relayed ? 'Relayed!' : 'Relay'}
+              </button>
+            )}
             {!isOwnPost && (
               <div style={{ position: 'relative' }}>
                 <button
@@ -241,25 +265,60 @@ export default function PostDetailModal({ post, onClose }) {
             </div>
           )}
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
-            <div style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '14px',
-              background: 'rgba(196,206,171,0.06)',
-              border: '1px solid rgba(196,206,171,0.08)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '24px',
-              flexShrink: 0,
-            }}>
-              {author?.avatar ?? '⚪'}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '14px',
+                background: 'rgba(196,206,171,0.06)',
+                border: '1px solid rgba(196,206,171,0.08)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '24px',
+                flexShrink: 0,
+              }}>
+                {author?.avatar ?? '⚪'}
+              </div>
+              <div>
+                <div style={{ color: '#e8eee0', fontWeight: 600, fontSize: '15px' }}>{author?.name}</div>
+                <div style={{ color: 'rgba(196,206,171,0.35)', fontSize: '13px' }}>{author?.handle}</div>
+              </div>
             </div>
-            <div>
-              <div style={{ color: '#e8eee0', fontWeight: 600, fontSize: '15px' }}>{author?.name}</div>
-              <div style={{ color: 'rgba(196,206,171,0.35)', fontSize: '13px' }}>{author?.handle}</div>
-            </div>
+            {canConnect && (
+              <button
+                onClick={async () => {
+                  if (connectStatus) return
+                  const result = await sendRequestToUser(post.authorId)
+                  setConnectStatus(result)
+                }}
+                disabled={!!connectStatus}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  background: connectStatus === 'sent' ? 'rgba(123,174,78,0.12)' : 'rgba(61,122,42,0.15)',
+                  border: `1px solid ${connectStatus === 'sent' ? 'rgba(123,174,78,0.3)' : 'rgba(61,122,42,0.3)'}`,
+                  borderRadius: '50px',
+                  padding: '8px 14px',
+                  color: connectStatus === 'sent' ? '#7bae4e' : '#7bae4e',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: connectStatus ? 'default' : 'pointer',
+                  transition: 'all 0.2s',
+                  letterSpacing: '0.03em',
+                  fontFamily: font,
+                  flexShrink: 0,
+                }}
+              >
+                <UserPlus size={14} />
+                {connectStatus === 'sent' ? 'Request sent'
+                  : connectStatus === 'accepted' ? 'Connected!'
+                  : connectStatus === 'already_sent' ? 'Pending'
+                  : 'Connect'}
+              </button>
+            )}
           </div>
 
           <h2 style={{ color: '#e8eee0', fontSize: '20px', fontWeight: 700, margin: '0 0 10px', lineHeight: '1.3' }}>

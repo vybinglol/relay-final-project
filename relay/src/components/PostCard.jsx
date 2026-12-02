@@ -22,7 +22,7 @@ function timeAgo(dateStr) {
 }
 
 export default function PostCard({ post, onClick }) {
-  const { users, groups } = useStore()
+  const { users, groups, currentUserId, relayPost } = useStore()
 
   const author = users.find(u => u.id === post.authorId)
   const kind = KIND_CONFIG[post.kind] ?? KIND_CONFIG.notice
@@ -30,6 +30,7 @@ export default function PostCard({ post, onClick }) {
   const targetGroup = post.target?.startsWith('group-')
     ? groups.find(g => g.id === post.target)
     : null
+  const canRelay = post.authorId !== currentUserId && !post.relayedBy
 
   return (
     <button
@@ -170,10 +171,34 @@ export default function PostCard({ post, onClick }) {
         <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
           {targetGroup ? `${targetGroup.emoji} ${targetGroup.name}` : '◉ Circle'}
         </span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-          <MessageCircle size={13} />
-          {post.responses.length}
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          {canRelay && (
+            <span
+              role="button"
+              tabIndex={0}
+              onClick={e => {
+                e.stopPropagation()
+                relayPost(post)
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                color: 'rgba(123,174,78,0.5)',
+                cursor: 'pointer',
+                transition: 'color 0.2s',
+              }}
+              onMouseEnter={e => e.currentTarget.style.color = '#7bae4e'}
+              onMouseLeave={e => e.currentTarget.style.color = 'rgba(123,174,78,0.5)'}
+            >
+              <Repeat2 size={14} /> Relay
+            </span>
+          )}
+          <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <MessageCircle size={13} />
+            {post.responses.length}
+          </span>
+        </div>
       </div>
     </button>
   )

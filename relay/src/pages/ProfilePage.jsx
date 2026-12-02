@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore, useDispatch, useCurrentUser, useCircleIds } from '../data/store'
+import { useStore, useCurrentUser, useCircleIds } from '../data/store'
+import { useAuth } from '../data/AuthContext'
 import {
   User, Shield, ShieldOff, LogOut, ChevronRight,
   Users, Repeat2, Layers,
@@ -10,15 +11,21 @@ const serifFont = "'Playfair Display', Georgia, serif"
 const font = "'Geist Variable', sans-serif"
 
 export default function ProfilePage() {
-  const { groups, blockedUsers, users, currentUserId } = useStore()
-  const dispatch = useDispatch()
+  const store = useStore()
+  const { groups, blockedUsers, users, currentUserId } = store
   const currentUser = useCurrentUser()
   const circleIds = useCircleIds()
   const navigate = useNavigate()
+  const { signOut } = useAuth()
 
   const [section, setSection] = useState('profile')
 
   const myGroups = groups.filter(g => g.members.includes(currentUserId))
+
+  async function handleLogout() {
+    await signOut()
+    navigate('/')
+  }
 
   if (section === 'profile') {
     return (
@@ -57,7 +64,7 @@ export default function ProfilePage() {
             {currentUser?.handle}
           </p>
           <p style={{ color: 'rgba(196,206,171,0.4)', fontSize: '13px', margin: 0, textAlign: 'center', fontFamily: font }}>
-            {currentUser?.bio}
+            {currentUser?.bio || 'No bio yet.'}
           </p>
         </div>
 
@@ -107,8 +114,8 @@ export default function ProfilePage() {
           <MenuItem
             icon={LogOut}
             label="Log out"
-            sublabel="Return to landing page"
-            onClick={() => navigate('/')}
+            sublabel="Sign out of your account"
+            onClick={handleLogout}
             danger
           />
         </div>
@@ -206,7 +213,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
                 <button
-                  onClick={() => dispatch({ type: 'UNBLOCK_USER', userId })}
+                  onClick={() => store.unblockUser(userId)}
                   style={{
                     background: 'rgba(90,158,62,0.08)',
                     border: '1px solid rgba(90,158,62,0.15)',

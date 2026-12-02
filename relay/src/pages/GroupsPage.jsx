@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { useStore, useDispatch } from '../data/store'
+import { useStore } from '../data/store'
 import { Users, LogIn, LogOut, MessageSquare } from 'lucide-react'
 
 const serifFont = "'Playfair Display', Georgia, serif"
 const font = "'Geist Variable', sans-serif"
 
 export default function GroupsPage() {
-  const { groups, users, currentUserId, posts } = useStore()
-  const dispatch = useDispatch()
+  const store = useStore()
+  const { groups, users, currentUserId, posts } = store
   const [tab, setTab] = useState('mine')
 
   const myGroups = groups.filter(g => g.members.includes(currentUserId))
@@ -177,10 +177,7 @@ export default function GroupsPage() {
 
                 <button
                   onClick={() =>
-                    dispatch({
-                      type: isMember ? 'LEAVE_GROUP' : 'JOIN_GROUP',
-                      groupId: group.id,
-                    })
+                    isMember ? store.leaveGroup(group.id) : store.joinGroup(group.id)
                   }
                   style={{
                     display: 'flex',

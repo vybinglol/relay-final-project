@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { useStore, useDispatch, useCurrentUser, useCircleIds } from '../data/store'
-import { Copy, Check, UserPlus, UserMinus, X, CheckCircle2 } from 'lucide-react'
+import { useStore, useCurrentUser, useCircleIds } from '../data/store'
+import { Copy, Check, UserPlus, UserMinus, X, CheckCircle2, Clock, XCircle } from 'lucide-react'
 
 const serifFont = "'Playfair Display', Georgia, serif"
 const font = "'Geist Variable', sans-serif"
 
 export default function CirclePage() {
-  const { users, connections, connectionRequests, currentUserId } = useStore()
-  const dispatch = useDispatch()
+  const store = useStore()
+  const { users, connections, connectionRequests, outgoingRequests, currentUserId } = store
   const currentUser = useCurrentUser()
   const circleIds = useCircleIds()
 
@@ -26,7 +26,6 @@ export default function CirclePage() {
   }).filter(m => m.user)
 
   const incoming = connectionRequests
-    .filter(r => r.toUserId === currentUserId)
     .map(r => ({
       ...r,
       fromUser: users.find(u => u.id === r.fromUserId),
@@ -39,7 +38,7 @@ export default function CirclePage() {
     setTimeout(() => setCopied(false), 2000)
   }
 
-  function handleConnect() {
+  async function handleConnect() {
     const code = codeInput.trim().toUpperCase()
     if (!code) return
 
@@ -57,10 +56,20 @@ export default function CirclePage() {
       return
     }
 
-    dispatch({ type: 'SEND_REQUEST', code })
-    setConnectResult({ ok: true, message: `Connected with ${targetUser.name}!` })
-    setCodeInput('')
-    setTimeout(() => setConnectResult(null), 3000)
+    try {
+      const result = await store.sendRequest(code)
+      if (result === 'accepted') {
+        setConnectResult({ ok: true, message: `Connected with ${targetUser.name}! (they had already sent you a request)` })
+      } else if (result === 'already_sent') {
+        setConnectResult({ ok: false, message: `You already sent a request to ${targetUser.name}.` })
+      } else {
+        setConnectResult({ ok: true, message: `Request sent to ${targetUser.name}!` })
+      }
+      setCodeInput('')
+      setTimeout(() => setConnectResult(null), 4000)
+    } catch {
+      setConnectResult({ ok: false, message: 'Something went wrong. Try again.' })
+    }
   }
 
   return (
@@ -244,7 +253,7 @@ export default function CirclePage() {
                 </div>
                 <div style={{ display: 'flex', gap: '6px' }}>
                   <button
-                    onClick={() => dispatch({ type: 'ACCEPT_REQUEST', requestId: req.id })}
+                    onClick={() => store.acceptRequest(req.id)}
                     style={{
                       background: '#3d7a2a',
                       border: 'none',
@@ -260,7 +269,7 @@ export default function CirclePage() {
                     <CheckCircle2 size={15} />
                   </button>
                   <button
-                    onClick={() => dispatch({ type: 'DECLINE_REQUEST', requestId: req.id })}
+                    onClick={() => store.declineRequest(req.id)}
                     style={{
                       background: 'rgba(196,206,171,0.06)',
                       border: '1px solid rgba(196,206,171,0.08)',
@@ -281,6 +290,89 @@ export default function CirclePage() {
           </div>
         </div>
       )}
+
+      {/* Outgoing requests */}
+      {outgoingRequests.length > 0 && (() => {
+        const outgoing = outgoingRequests
+          .map(r => ({
+            ...r,
+            toUser: users.find(u => u.id === r.toUserId),
+          }))
+          .filter(r => r.toUser)
+        return outgoing.length > 0 ? (
+          <div style={{ marginBottom: '32px' }}>
+            <h2 style={{
+              color: '#e8eee0',
+              fontSize: '16px',
+              fontWeight: 600,
+              margin: '0 0 12px',
+              letterSpacing: '0.01em',
+              fontFamily: font,
+            }}>
+              Pending ({outgoing.length})
+            </h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {outgoing.map(req => (
+                <div
+                  key={req.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    background: '#111111',
+                    border: '1px solid rgba(196,206,171,0.1)',
+                    borderRadius: '18px',
+                    padding: '14px 16px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '11px' }}>
+                    <div style={{
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '11px',
+                      background: 'rgba(196,206,171,0.08)',
+                      border: '1px solid rgba(196,206,171,0.1)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '18px',
+                    }}>
+                      {req.toUser.avatar}
+                    </div>
+                    <div>
+                      <div style={{ color: '#e8eee0', fontWeight: 600, fontSize: '14px', fontFamily: font }}>{req.toUser.name}</div>
+                      <div style={{ color: 'rgba(196,206,171,0.35)', fontSize: '12px', fontFamily: font, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <Clock size={11} /> Waiting for response
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => store.cancelRequest(req.id)}
+                    title="Cancel request"
+                    style={{
+                      background: 'rgba(196,206,171,0.06)',
+                      border: '1px solid rgba(196,206,171,0.08)',
+                      borderRadius: '10px',
+                      padding: '8px 12px',
+                      color: 'rgba(196,206,171,0.5)',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      fontFamily: font,
+                      transition: 'all 0.2s',
+                    }}
+                  >
+                    <XCircle size={14} /> Cancel
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null
+      })()}
 
       {/* Circle members */}
       <h2 style={{
@@ -338,7 +430,7 @@ export default function CirclePage() {
                 </div>
               </div>
               <button
-                onClick={() => dispatch({ type: 'REMOVE_CONNECTION', connectionId })}
+                onClick={() => store.removeConnection(connectionId)}
                 title="Remove connection"
                 style={{
                   background: 'rgba(224,112,112,0.08)',

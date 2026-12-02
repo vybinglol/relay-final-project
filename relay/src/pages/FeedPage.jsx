@@ -15,7 +15,7 @@ const FILTERS = [
 ]
 
 export default function FeedPage() {
-  const { posts, groups, currentUserId, blockedUsers } = useStore()
+  const { posts, groups, currentUserId, blockedUsers, loaded } = useStore()
   const circleIds = useCircleIds()
   const [filter, setFilter] = useState('all')
   const [selectedPost, setSelectedPost] = useState(null)
@@ -25,6 +25,8 @@ export default function FeedPage() {
 
     return posts.filter(post => {
       if (blockedUsers.includes(post.authorId)) return false
+      if (post.relayedBy === currentUserId) return false
+      if (post.authorId === currentUserId && post.relayedBy) return false
 
       const isOwn = post.authorId === currentUserId
       const isFromCircle = circleIds.includes(post.authorId) && post.target === 'circle'
@@ -38,6 +40,14 @@ export default function FeedPage() {
   const filtered = filter === 'all'
     ? visiblePosts
     : visiblePosts.filter(p => p.kind === filter)
+
+  if (!loaded) {
+    return (
+      <div style={{ padding: '36px 24px', textAlign: 'center', color: 'rgba(196,206,171,0.35)', fontFamily: font }}>
+        Loading feed...
+      </div>
+    )
+  }
 
   return (
     <div style={{ padding: '36px 24px 48px', maxWidth: '640px', margin: '0 auto' }}>

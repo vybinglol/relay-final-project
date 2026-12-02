@@ -1,203 +1,319 @@
-// store.jsx — Global state for the Relay app using React Context + useReducer.
-// Every page reads from this store so data stays consistent across tabs.
-// Since there's no backend yet, all mutations happen in-memory and reset on refresh.
-
-import { createContext, useContext, useReducer } from 'react'
-import {
-  CURRENT_USER_ID,
-  users as seedUsers,
-  posts as seedPosts,
-  connections as seedConnections,
-  connectionRequests as seedRequests,
-  groups as seedGroups,
-  blockedUsers as seedBlocked,
-  generateCode,
-} from './mockData'
+import { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import { supabase } from '../lib/supabase'
+import { useAuth } from './AuthContext'
 
 const StoreContext = createContext(null)
-const DispatchContext = createContext(null)
 
-// ── Initial state built from seed data ─────────────────
-const initialState = {
-  currentUserId: CURRENT_USER_ID,
-  users: seedUsers,
-  posts: seedPosts,
-  connections: seedConnections,
-  connectionRequests: seedRequests,
-  groups: seedGroups,
-  blockedUsers: seedBlocked,
-}
-
-// ── Reducer — handles all state mutations ──────────────
-function reducer(state, action) {
-  switch (action.type) {
-
-    // Add a new post to the top of the feed
-    case 'ADD_POST':
-      return { ...state, posts: [action.post, ...state.posts] }
-
-    // Append a response (comment) to a post
-    case 'ADD_RESPONSE':
-      return {
-        ...state,
-        posts: state.posts.map(p =>
-          p.id === action.postId
-            ? { ...p, responses: [...p.responses, action.response] }
-            : p
-        ),
-      }
-
-    // Accept an incoming connection request: move it to connections and remove from requests
-    case 'ACCEPT_REQUEST': {
-      const req = state.connectionRequests.find(r => r.id === action.requestId)
-      if (!req) return state
-      return {
-        ...state,
-        connectionRequests: state.connectionRequests.filter(r => r.id !== action.requestId),
-        connections: [
-          ...state.connections,
-          {
-            id: `conn-${Date.now()}`,
-            userId: req.toUserId,
-            connectedUserId: req.fromUserId,
-            status: 'accepted',
-            createdAt: new Date().toISOString().slice(0, 10),
-          },
-        ],
-      }
-    }
-
-    // Decline / ignore a connection request
-    case 'DECLINE_REQUEST':
-      return {
-        ...state,
-        connectionRequests: state.connectionRequests.filter(r => r.id !== action.requestId),
-      }
-
-    // Send a connection request to someone by their code
-    case 'SEND_REQUEST': {
-      const targetUser = state.users.find(u => u.connectionCode === action.code)
-      if (!targetUser || targetUser.id === state.currentUserId) return state
-      // Don't send if already connected or already pending
-      const alreadyConnected = state.connections.some(
-        c =>
-          (c.userId === state.currentUserId && c.connectedUserId === targetUser.id) ||
-          (c.userId === targetUser.id && c.connectedUserId === state.currentUserId)
-      )
-      const alreadyRequested = state.connectionRequests.some(
-        r =>
-          (r.fromUserId === state.currentUserId && r.toUserId === targetUser.id) ||
-          (r.fromUserId === targetUser.id && r.toUserId === state.currentUserId)
-      )
-      if (alreadyConnected || alreadyRequested) return state
-      // For the demo, auto-accept the request so it shows up immediately
-      return {
-        ...state,
-        connections: [
-          ...state.connections,
-          {
-            id: `conn-${Date.now()}`,
-            userId: state.currentUserId,
-            connectedUserId: targetUser.id,
-            status: 'accepted',
-            createdAt: new Date().toISOString().slice(0, 10),
-          },
-        ],
-      }
-    }
-
-    // Remove a connection from your circle
-    case 'REMOVE_CONNECTION':
-      return {
-        ...state,
-        connections: state.connections.filter(c => c.id !== action.connectionId),
-      }
-
-    // Join a group
-    case 'JOIN_GROUP':
-      return {
-        ...state,
-        groups: state.groups.map(g =>
-          g.id === action.groupId && !g.members.includes(state.currentUserId)
-            ? { ...g, members: [...g.members, state.currentUserId] }
-            : g
-        ),
-      }
-
-    // Leave a group
-    case 'LEAVE_GROUP':
-      return {
-        ...state,
-        groups: state.groups.map(g =>
-          g.id === action.groupId
-            ? { ...g, members: g.members.filter(m => m !== state.currentUserId) }
-            : g
-        ),
-      }
-
-    // Block a user — also removes the connection if one exists
-    case 'BLOCK_USER':
-      return {
-        ...state,
-        blockedUsers: [...state.blockedUsers, action.userId],
-        connections: state.connections.filter(
-          c =>
-            !(c.userId === state.currentUserId && c.connectedUserId === action.userId) &&
-            !(c.userId === action.userId && c.connectedUserId === state.currentUserId)
-        ),
-      }
-
-    // Unblock a user (does NOT restore the connection — README says so)
-    case 'UNBLOCK_USER':
-      return {
-        ...state,
-        blockedUsers: state.blockedUsers.filter(id => id !== action.userId),
-      }
-
-    default:
-      return state
-  }
-}
-
-// ── Provider wraps the whole app ───────────────────────
 export function StoreProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, initialState)
+  const { user, profile } = useAuth()
+  const userId = user?.id
+
+  const [profiles, setProfiles] = useState([])
+  const [posts, setPosts] = useState([])
+  const [connections, setConnections] = useState([])
+  const [connectionRequests, setConnectionRequests] = useState([])
+  const [groups, setGroups] = useState([])
+  const [groupMembers, setGroupMembers] = useState([])
+  const [blockedUsers, setBlockedUsers] = useState([])
+  const [loaded, setLoaded] = useState(false)
+
+  const refresh = useCallback(async () => {
+    if (!userId) return
+    const [
+      { data: profilesData },
+      { data: postsData },
+      { data: connectionsData },
+      { data: requestsData },
+      { data: groupsData },
+      { data: membersData },
+      { data: blockedData },
+      { data: responsesData },
+    ] = await Promise.all([
+      supabase.from('profiles').select('*'),
+      supabase.from('posts').select('*').order('created_at', { ascending: false }),
+      supabase.from('connections').select('*'),
+      supabase.from('connection_requests').select('*'),
+      supabase.from('groups').select('*'),
+      supabase.from('group_members').select('*'),
+      supabase.from('blocked_users').select('*').eq('user_id', userId),
+      supabase.from('post_responses').select('*').order('created_at', { ascending: true }),
+    ])
+
+    const postsWithResponses = (postsData ?? []).map(p => ({
+      ...p,
+      responses: (responsesData ?? []).filter(r => r.post_id === p.id),
+    }))
+
+    setProfiles(profilesData ?? [])
+    setPosts(postsWithResponses)
+    setConnections(connectionsData ?? [])
+    setConnectionRequests(requestsData ?? [])
+    setGroups(groupsData ?? [])
+    setGroupMembers(membersData ?? [])
+    setBlockedUsers((blockedData ?? []).map(b => b.blocked_user_id))
+    setLoaded(true)
+  }, [userId])
+
+  useEffect(() => {
+    if (userId) refresh()
+  }, [userId, refresh])
+
+  // ── Derived data helpers ──────────────────────────────────
+  const users = profiles.map(p => ({
+    id: p.id,
+    name: p.name,
+    handle: p.handle,
+    avatar: p.avatar,
+    bio: p.bio,
+    connectionCode: p.connection_code,
+  }))
+
+  const myConnections = connections
+    .filter(c => c.status === 'accepted' && (c.user_id === userId || c.connected_user_id === userId))
+
+  const circleIds = myConnections.map(c =>
+    c.user_id === userId ? c.connected_user_id : c.user_id
+  )
+
+  const myBlockedIds = blockedUsers
+
+  const groupsWithMembers = groups.map(g => ({
+    id: g.id,
+    name: g.name,
+    description: g.description,
+    emoji: g.emoji,
+    createdAt: g.created_at,
+    members: groupMembers.filter(m => m.group_id === g.id).map(m => m.user_id),
+  }))
+
+  const postsNormalized = posts.map(p => ({
+    id: p.id,
+    authorId: p.author_id,
+    kind: p.kind,
+    title: p.title,
+    body: p.body,
+    createdAt: p.created_at,
+    target: p.target,
+    relayedBy: p.relayed_by,
+    eventDate: p.event_date,
+    eventLocation: p.event_location,
+    responses: (p.responses ?? []).map(r => ({
+      userId: r.user_id,
+      message: r.message,
+      createdAt: r.created_at,
+    })),
+  }))
+
+  const incomingRequests = connectionRequests
+    .filter(r => r.to_user_id === userId)
+    .map(r => ({
+      id: r.id,
+      fromUserId: r.from_user_id,
+      toUserId: r.to_user_id,
+      createdAt: r.created_at,
+    }))
+
+  const outgoingRequests = connectionRequests
+    .filter(r => r.from_user_id === userId)
+    .map(r => ({
+      id: r.id,
+      fromUserId: r.from_user_id,
+      toUserId: r.to_user_id,
+      createdAt: r.created_at,
+    }))
+
+  // ── Actions (write to Supabase, then refresh) ─────────────
+  async function addPost(post) {
+    await supabase.from('posts').insert({
+      author_id: userId,
+      kind: post.kind,
+      title: post.title,
+      body: post.body,
+      target: post.target,
+      relayed_by: post.relayedBy || null,
+      event_date: post.eventDate || null,
+      event_location: post.eventLocation || null,
+    })
+    await refresh()
+  }
+
+  async function relayPost(post) {
+    const { error } = await supabase.from('posts').insert({
+      author_id: post.authorId,
+      kind: post.kind,
+      title: post.title,
+      body: post.body,
+      target: 'circle',
+      relayed_by: userId,
+      event_date: post.eventDate || null,
+      event_location: post.eventLocation || null,
+    })
+    if (error) throw error
+    await refresh()
+  }
+
+  async function addResponse(postId, message) {
+    await supabase.from('post_responses').insert({
+      post_id: postId,
+      user_id: userId,
+      message,
+    })
+    await refresh()
+  }
+
+  async function acceptRequest(requestId) {
+    const req = connectionRequests.find(r => r.id === requestId)
+    if (!req) return
+    await supabase.from('connections').insert({
+      user_id: req.to_user_id,
+      connected_user_id: req.from_user_id,
+    })
+    await supabase.from('connection_requests').delete().eq('id', requestId)
+    await refresh()
+  }
+
+  async function declineRequest(requestId) {
+    await supabase.from('connection_requests').delete().eq('id', requestId)
+    await refresh()
+  }
+
+  async function sendRequestToUser(targetUserId) {
+    if (targetUserId === userId) return
+    if (circleIds.includes(targetUserId)) return 'already_connected'
+
+    const existingRequest = connectionRequests.find(
+      r =>
+        (r.from_user_id === userId && r.to_user_id === targetUserId) ||
+        (r.from_user_id === targetUserId && r.to_user_id === userId)
+    )
+
+    if (existingRequest && existingRequest.from_user_id === targetUserId) {
+      await acceptRequest(existingRequest.id)
+      return 'accepted'
+    }
+
+    if (existingRequest) return 'already_sent'
+
+    const { error } = await supabase.from('connection_requests').insert({
+      from_user_id: userId,
+      to_user_id: targetUserId,
+    })
+    if (error) throw error
+    await refresh()
+    return 'sent'
+  }
+
+  async function sendRequest(code) {
+    const targetProfile = profiles.find(p => p.connection_code === code)
+    if (!targetProfile) return
+    return sendRequestToUser(targetProfile.id)
+  }
+
+  async function cancelRequest(requestId) {
+    await supabase.from('connection_requests').delete().eq('id', requestId)
+    await refresh()
+  }
+
+  async function removeConnection(connectionId) {
+    await supabase.from('connections').delete().eq('id', connectionId)
+    await refresh()
+  }
+
+  async function joinGroup(groupId) {
+    await supabase.from('group_members').insert({
+      group_id: groupId,
+      user_id: userId,
+    })
+    await refresh()
+  }
+
+  async function leaveGroup(groupId) {
+    await supabase.from('group_members')
+      .delete()
+      .eq('group_id', groupId)
+      .eq('user_id', userId)
+    await refresh()
+  }
+
+  async function blockUser(targetUserId) {
+    await supabase.from('blocked_users').insert({
+      user_id: userId,
+      blocked_user_id: targetUserId,
+    })
+    // Also remove connection if exists
+    await supabase.from('connections')
+      .delete()
+      .or(`and(user_id.eq.${userId},connected_user_id.eq.${targetUserId}),and(user_id.eq.${targetUserId},connected_user_id.eq.${userId})`)
+    await refresh()
+  }
+
+  async function unblockUser(targetUserId) {
+    await supabase.from('blocked_users')
+      .delete()
+      .eq('user_id', userId)
+      .eq('blocked_user_id', targetUserId)
+    await refresh()
+  }
+
+  const store = {
+    currentUserId: userId,
+    users,
+    posts: postsNormalized,
+    connections: myConnections.map(c => ({
+      id: c.id,
+      userId: c.user_id,
+      connectedUserId: c.connected_user_id,
+      status: c.status,
+      createdAt: c.created_at,
+    })),
+    connectionRequests: incomingRequests,
+    outgoingRequests,
+    groups: groupsWithMembers,
+    blockedUsers: myBlockedIds,
+    circleIds,
+    loaded,
+
+    // Actions
+    addPost,
+    relayPost,
+    addResponse,
+    acceptRequest,
+    declineRequest,
+    sendRequest,
+    sendRequestToUser,
+    cancelRequest,
+    removeConnection,
+    joinGroup,
+    leaveGroup,
+    blockUser,
+    unblockUser,
+    refresh,
+  }
+
   return (
-    <StoreContext.Provider value={state}>
-      <DispatchContext.Provider value={dispatch}>
-        {children}
-      </DispatchContext.Provider>
+    <StoreContext.Provider value={store}>
+      {children}
     </StoreContext.Provider>
   )
 }
 
-// ── Hooks for reading state and dispatching actions ────
 export function useStore() {
-  return useContext(StoreContext)
+  const ctx = useContext(StoreContext)
+  if (!ctx) throw new Error('useStore must be used inside StoreProvider')
+  return ctx
 }
 
-export function useDispatch() {
-  return useContext(DispatchContext)
-}
-
-// ── Selector helpers ───────────────────────────────────
-
-// Get a user object by ID
 export function useUser(userId) {
   const { users } = useStore()
   return users.find(u => u.id === userId) ?? null
 }
 
-// Get the current (logged-in) user
 export function useCurrentUser() {
   const { currentUserId, users } = useStore()
-  return users.find(u => u.id === currentUserId)
+  return users.find(u => u.id === currentUserId) ?? null
 }
 
-// Get all user IDs directly connected to the current user
 export function useCircleIds() {
-  const { currentUserId, connections } = useStore()
-  return connections
-    .filter(c => c.status === 'accepted' && (c.userId === currentUserId || c.connectedUserId === currentUserId))
-    .map(c => (c.userId === currentUserId ? c.connectedUserId : c.userId))
+  const { circleIds } = useStore()
+  return circleIds
 }

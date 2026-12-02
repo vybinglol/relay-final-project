@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore, useDispatch } from '../data/store'
+import { useStore } from '../data/store'
 import { HelpCircle, Gift, Megaphone, CalendarDays, Send } from 'lucide-react'
 
 const serifFont = "'Playfair Display', Georgia, serif"
@@ -14,8 +14,8 @@ const KINDS = [
 ]
 
 export default function PostPage() {
-  const { groups, currentUserId } = useStore()
-  const dispatch = useDispatch()
+  const store = useStore()
+  const { groups, currentUserId } = store
   const navigate = useNavigate()
 
   const [kind, setKind] = useState(null)
@@ -25,30 +25,24 @@ export default function PostPage() {
   const [eventDate, setEventDate] = useState('')
   const [eventLocation, setEventLocation] = useState('')
   const [published, setPublished] = useState(false)
+  const [publishing, setPublishing] = useState(false)
 
   const myGroups = groups.filter(g => g.members.includes(currentUserId))
 
-  function handlePublish() {
-    if (!kind || !title.trim() || !body.trim()) return
+  async function handlePublish() {
+    if (!kind || !title.trim() || !body.trim() || publishing) return
+    setPublishing(true)
 
-    const post = {
-      id: `post-${Date.now()}`,
-      authorId: currentUserId,
+    await store.addPost({
       kind,
       title: title.trim(),
       body: body.trim(),
-      createdAt: new Date().toISOString(),
       target,
       relayedBy: null,
-      responses: [],
-    }
+      eventDate: kind === 'event' ? eventDate || null : null,
+      eventLocation: kind === 'event' ? eventLocation || null : null,
+    })
 
-    if (kind === 'event') {
-      post.eventDate = eventDate || null
-      post.eventLocation = eventLocation || null
-    }
-
-    dispatch({ type: 'ADD_POST', post })
     setPublished(true)
     setTimeout(() => navigate('/feed'), 1200)
   }
@@ -238,7 +232,7 @@ export default function PostPage() {
 
           <button
             onClick={handlePublish}
-            disabled={!title.trim() || !body.trim()}
+            disabled={!title.trim() || !body.trim() || publishing}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -250,7 +244,7 @@ export default function PostPage() {
               border: 'none',
               fontSize: '13px',
               fontWeight: 600,
-              cursor: title.trim() && body.trim() ? 'pointer' : 'default',
+              cursor: title.trim() && body.trim() && !publishing ? 'pointer' : 'default',
               background: title.trim() && body.trim() ? '#3d7a2a' : 'rgba(196,206,171,0.06)',
               color: title.trim() && body.trim() ? '#fff' : 'rgba(196,206,171,0.25)',
               transition: 'all 0.2s',
@@ -260,7 +254,7 @@ export default function PostPage() {
             }}
           >
             <Send size={16} />
-            Publish
+            {publishing ? 'Publishing...' : 'Publish'}
           </button>
         </>
       )}
