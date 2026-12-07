@@ -23,7 +23,7 @@ export default function FeedPage() {
   const visiblePosts = useMemo(() => {
     const myGroups = groups.filter(g => g.members.includes(currentUserId)).map(g => g.id)
 
-    return posts.filter(post => {
+    const visible = posts.filter(post => {
       if (blockedUsers.includes(post.authorId)) return false
       if (post.relayedBy === currentUserId) return false
       if (post.authorId === currentUserId && post.relayedBy) return false
@@ -34,6 +34,14 @@ export default function FeedPage() {
       const isInMyGroup = post.target?.startsWith('group-') && myGroups.includes(post.target)
 
       return isOwn || isFromCircle || isRelayed || isInMyGroup
+    })
+
+    const seen = new Set()
+    return visible.filter(post => {
+      const key = `${post.authorId}:${post.title}:${post.relayedBy ?? ''}`
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
     })
   }, [posts, groups, currentUserId, circleIds, blockedUsers])
 

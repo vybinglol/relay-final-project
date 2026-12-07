@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useStore } from '../data/store'
 import { Clock, MapPin, MessageCircle, Repeat2 } from 'lucide-react'
 
@@ -23,6 +24,7 @@ function timeAgo(dateStr) {
 
 export default function PostCard({ post, onClick }) {
   const { users, groups, currentUserId, relayPost } = useStore()
+  const [relaying, setRelaying] = useState(false)
 
   const author = users.find(u => u.id === post.authorId)
   const kind = KIND_CONFIG[post.kind] ?? KIND_CONFIG.notice
@@ -172,12 +174,13 @@ export default function PostCard({ post, onClick }) {
           {targetGroup ? `${targetGroup.emoji} ${targetGroup.name}` : '◉ Circle'}
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          {canRelay && (
+          {canRelay && !relaying && (
             <span
               role="button"
               tabIndex={0}
               onClick={e => {
                 e.stopPropagation()
+                setRelaying(true)
                 relayPost(post)
               }}
               style={{

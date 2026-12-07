@@ -138,6 +138,15 @@ export function StoreProvider({ children }) {
   }
 
   async function relayPost(post) {
+    const { data: existing } = await supabase
+      .from('posts')
+      .select('id')
+      .eq('author_id', post.authorId)
+      .eq('relayed_by', userId)
+      .eq('title', post.title)
+      .limit(1)
+    if (existing && existing.length > 0) return
+
     const { error } = await supabase.from('posts').insert({
       author_id: post.authorId,
       kind: post.kind,
