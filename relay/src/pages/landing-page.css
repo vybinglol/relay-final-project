@@ -1,0 +1,811 @@
+/*
+  Landing-page design system — namespaced under .relay-landing
+  to prevent bleed into the authenticated app screens.
+*/
+
+/* ── Fonts (landing only) ───────────────────────────────── */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('https://fonts.gstatic.com/s/bricolagegrotesque/v10/3y9U6as8bTXq_nANBjzKo3IHREMAOLQJ9C1aTcfh8A.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('https://fonts.gstatic.com/s/ibmplexmono/v19/-F63fjptAgt5VM-kVkqdyU8n5iQ.woff2') format('woff2');
+}
+
+/* ── Design tokens (scoped) ─────────────────────────────── */
+
+.relay-landing {
+  --rl-cream: #f5f1e8;
+  --rl-ink: #10120f;
+  --rl-relay: #79e45b;
+  --rl-forest: #214c32;
+  --rl-stone: #d9d5cb;
+  --rl-font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --rl-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  font-family: var(--rl-font-display);
+  color: var(--rl-ink);
+  background: var(--rl-cream);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Map Tailwind @theme tokens for landing Tailwind classes */
+.relay-landing {
+  --color-cream: #f5f1e8;
+  --color-ink: #10120f;
+  --color-relay: #79e45b;
+  --color-forest: #214c32;
+  --color-stone: #d9d5cb;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ── Reset for landing scope ────────────────────────────── */
+
+.relay-landing * {
+  box-sizing: border-box;
+}
+
+.relay-landing button,
+.relay-landing a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.relay-landing a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ── Skip link ──────────────────────────────────────────── */
+
+.relay-landing .skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 999px;
+  background: var(--rl-ink);
+  color: var(--rl-cream);
+  font-family: var(--rl-font-mono);
+  font-size: 0.75rem;
+  transform: translateY(-180%);
+  transition: transform 180ms ease;
+}
+
+.relay-landing .skip-link:focus {
+  transform: translateY(0);
+}
+
+/* ── Navigation ─────────────────────────────────────────── */
+
+.relay-landing .nav-link,
+.relay-landing .nav-login,
+.relay-landing .footer-link {
+  min-height: 44px;
+  align-items: center;
+  border-radius: 0.4rem;
+  font-family: var(--rl-font-mono);
+  font-size: 0.67rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.relay-landing .nav-link,
+.relay-landing .footer-link {
+  display: inline-flex;
+  color: rgb(16 18 15 / 0.62);
+  transition: color 180ms ease;
+}
+
+.relay-landing .nav-link:hover,
+.relay-landing .footer-link:hover {
+  color: var(--rl-ink);
+}
+
+.relay-landing .nav-link:focus-visible,
+.relay-landing .nav-login:focus-visible,
+.relay-landing .nav-join:focus-visible,
+.relay-landing .footer-link:focus-visible,
+.relay-landing .motion-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.relay-landing .nav-login {
+  padding-inline: 0.8rem;
+}
+
+.relay-landing .nav-join {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  background: var(--rl-ink);
+  color: var(--rl-cream);
+  padding-inline: 1rem;
+  font-family: var(--rl-font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background-color 180ms ease;
+}
+
+.relay-landing .nav-join:hover {
+  background: var(--rl-forest);
+}
+
+/* ── Hero ───────────────────────────────────────────────── */
+
+.relay-landing .hero-shell {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 84% 16%, rgb(121 228 91 / 0.2), transparent 24rem),
+    var(--rl-cream);
+}
+
+.relay-landing .reactbits-hero-bg,
+.relay-landing .reactbits-section-bg,
+.relay-landing .reactbits-cta-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.relay-landing .reactbits-hero-bg {
+  opacity: 0.82;
+}
+
+.relay-landing .reactbits-section-bg {
+  opacity: 0.62;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 88%, transparent 100%);
+}
+
+.relay-landing .reactbits-cta-bg {
+  opacity: 0.92;
+}
+
+.relay-landing .reactbits-hero-bg > div,
+.relay-landing .reactbits-section-bg > div,
+.relay-landing .reactbits-cta-bg > div {
+  min-height: 100%;
+}
+
+.relay-landing .hero-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.3;
+  background-image: radial-gradient(rgb(16 18 15 / 0.3) 0.7px, transparent 0.7px);
+  background-size: 17px 17px;
+  mask-image: linear-gradient(to bottom, black, transparent 86%);
+}
+
+.relay-landing .hero-line {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+}
+
+.relay-landing .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 1.35rem;
+  font-family: var(--rl-font-mono);
+  font-size: 0.67rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.relay-landing .eyebrow > span {
+  opacity: 0.45;
+}
+
+.relay-landing .hero-title {
+  display: flex;
+  max-width: 9.5ch;
+  flex-direction: column;
+  margin: 0;
+  font-size: clamp(4rem, 8vw, 8.25rem);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 0.87;
+}
+
+.relay-landing .hero-copy-row {
+  max-width: 45rem;
+  margin-top: clamp(2rem, 4vw, 3.75rem);
+}
+
+.relay-landing .hero-card-stage {
+  position: relative;
+  min-height: 35rem;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid rgb(16 18 15 / 0.22);
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(rgb(16 18 15 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(16 18 15 / 0.07) 1px, transparent 1px),
+    var(--rl-relay);
+  background-size: 44px 44px;
+  box-shadow: 0 20px 60px rgb(16 18 15 / 0.13);
+}
+
+.relay-landing .motion-toggle {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid rgb(16 18 15 / 0.24);
+  border-radius: 999px;
+  background: rgb(245 241 232 / 0.78);
+  padding: 0 0.8rem;
+  color: var(--rl-ink);
+  font-family: var(--rl-font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* ── Hero reveal animations ─────────────────────────────── */
+
+.relay-landing .hero-reveal {
+  opacity: 0;
+  transform: translateY(1.4rem);
+  animation: rl-hero-in 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.relay-landing .hero-reveal-1 {
+  animation-delay: 100ms;
+}
+
+.relay-landing .hero-reveal-3 {
+  animation-delay: 300ms;
+}
+
+/* ── Sections ───────────────────────────────────────────── */
+
+.relay-landing .section-shell {
+  position: relative;
+}
+
+.relay-landing .section-heading {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.relay-landing h1,
+.relay-landing h2,
+.relay-landing h3 {
+  color: inherit;
+  font-family: inherit;
+}
+
+.relay-landing .display-heading {
+  margin: 0;
+  font-size: clamp(3.25rem, 7.3vw, 7.7rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+  text-wrap: balance;
+  color: var(--rl-ink);
+}
+
+.relay-landing .section-intro {
+  max-width: 39rem;
+  margin: 0;
+  color: rgb(16 18 15 / 0.62);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  font-weight: 500;
+  line-height: 1.65;
+}
+
+/* ── Scroll reveal ──────────────────────────────────────── */
+
+.relay-landing [data-reveal] {
+  opacity: 0;
+  transform: translateY(2.25rem);
+  transition:
+    opacity 650ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.relay-landing [data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Moment rows ────────────────────────────────────────── */
+
+.relay-landing .moment-row {
+  display: grid;
+  grid-template-columns: 2.25rem 3.25rem minmax(12rem, 0.85fr) minmax(16rem, 1fr) 2rem;
+  min-height: 9.5rem;
+  align-items: center;
+  gap: 1.25rem;
+  border-bottom: 1px solid rgb(16 18 15 / 0.22);
+  transition: background-color 220ms ease, padding 220ms ease;
+}
+
+.relay-landing .moment-row:hover {
+  background: rgb(121 228 91 / 0.17);
+  padding-inline: 1rem;
+}
+
+.relay-landing .moment-icon {
+  display: grid;
+  width: 3.25rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgb(16 18 15 / 0.22);
+  border-radius: 50%;
+}
+
+.relay-landing .moment-row h3 {
+  margin: 0;
+  font-size: clamp(1.7rem, 3vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.relay-landing .moment-row p {
+  max-width: 32rem;
+  margin: 0;
+  color: rgb(16 18 15 / 0.6);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.relay-landing .moment-arrow {
+  color: rgb(16 18 15 / 0.45);
+  transition: transform 220ms ease, color 220ms ease;
+}
+
+.relay-landing .moment-row:hover .moment-arrow {
+  color: var(--rl-ink);
+  transform: translateX(0.25rem);
+}
+
+/* ── Network section ────────────────────────────────────── */
+
+.relay-landing .network-section {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 14% 82%, rgb(121 228 91 / 0.24), transparent 26rem),
+    var(--rl-cream);
+}
+
+.relay-landing .network-map {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(5rem, 0.55fr) minmax(9rem, 1fr) minmax(5rem, 0.55fr) minmax(9rem, 1fr) minmax(8rem, 0.75fr);
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: clamp(4rem, 9vw, 8rem);
+}
+
+.relay-landing .network-node {
+  position: relative;
+  display: flex;
+  min-height: 12rem;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid rgb(16 18 15 / 0.25);
+  border-radius: 1rem;
+  background: var(--rl-cream);
+  padding: 1.25rem;
+  box-shadow: 0 14px 38px rgb(16 18 15 / 0.07);
+}
+
+.relay-landing .network-circle {
+  background: var(--rl-relay);
+}
+
+.relay-landing .network-hop {
+  background: var(--rl-forest);
+  color: var(--rl-cream);
+}
+
+.relay-landing .node-icon {
+  display: grid;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+.relay-landing .node-label {
+  margin-top: auto;
+  font-size: clamp(1.55rem, 2.5vw, 2.45rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+}
+
+.relay-landing .node-meta {
+  margin-top: 0.55rem;
+  font-family: var(--rl-font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  opacity: 0.55;
+  text-transform: uppercase;
+}
+
+.relay-landing .relay-path {
+  position: relative;
+  height: 2px;
+  background: rgb(16 18 15 / 0.25);
+}
+
+.relay-landing .relay-path::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -1px;
+  width: 8px;
+  height: 8px;
+  border-top: 1.5px solid var(--rl-ink);
+  border-right: 1.5px solid var(--rl-ink);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.relay-landing .relay-path > span {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 0.7rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rl-forest);
+  transform: translateY(-50%);
+  animation: rl-relay-dot 2.2s ease-in-out infinite;
+}
+
+.relay-landing .relay-path-second > span {
+  animation-delay: 1.1s;
+}
+
+.relay-landing .stop-marker {
+  display: flex;
+  min-height: 5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  border: 1px dashed rgb(16 18 15 / 0.45);
+  border-radius: 999px;
+  padding: 1rem;
+  font-family: var(--rl-font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.relay-landing .group-rule {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2rem;
+  margin-top: 2rem;
+  border-radius: 1rem;
+  background: var(--rl-ink);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  color: var(--rl-cream);
+}
+
+.relay-landing .group-rule h3 {
+  margin: 0;
+  font-size: clamp(1.8rem, 3.5vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.relay-landing .group-diagram {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-family: var(--rl-font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.relay-landing .group-diagram > span {
+  border: 1px solid rgb(245 241 232 / 0.24);
+  border-radius: 999px;
+  padding: 0.8rem 1rem;
+}
+
+.relay-landing .group-diagram .group-stop {
+  border-style: dashed;
+  color: var(--rl-relay);
+}
+
+/* ── Safety section ─────────────────────────────────────── */
+
+.relay-landing .safety-panel {
+  display: grid;
+  gap: 0.75rem;
+  align-self: start;
+  border: 0;
+  border-radius: 1.15rem;
+  background: transparent;
+  padding: 0.75rem;
+}
+
+.relay-landing .safety-frame {
+  border-radius: 1.25rem;
+  box-shadow: 0 24px 70px rgb(16 18 15 / 0.13);
+}
+
+.relay-landing .safety-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  border-radius: 0.85rem;
+  background: var(--rl-cream);
+  padding: 1rem;
+}
+
+.relay-landing .safety-row > span {
+  display: grid;
+  width: 3rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgb(16 18 15 / 0.18);
+  border-radius: 50%;
+}
+
+.relay-landing .safety-row h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.relay-landing .safety-row p {
+  margin: 0.25rem 0 0;
+  color: rgb(16 18 15 / 0.58);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+/* ── CTA section ────────────────────────────────────────── */
+
+.relay-landing .cta-section {
+  position: relative;
+  overflow: hidden;
+  background: var(--rl-ink);
+  color: var(--rl-cream);
+}
+
+.relay-landing .cta-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.25;
+  background-image: radial-gradient(rgb(121 228 91 / 0.55) 0.75px, transparent 0.75px);
+  background-size: 19px 19px;
+  mask-image: radial-gradient(circle, black, transparent 72%);
+}
+
+.relay-landing .cta-heading {
+  justify-content: center;
+  max-width: 11ch;
+  margin: 0;
+  font-size: clamp(4rem, 10vw, 10.5rem);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 0.88;
+  text-wrap: balance;
+}
+
+/* ── Keyframes ──────────────────────────────────────────── */
+
+@keyframes rl-hero-in {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rl-relay-dot {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 0.7rem);
+    opacity: 0;
+  }
+}
+
+/* ── Responsive: tablet ─────────────────────────────────── */
+
+@media (max-width: 1023px) {
+  .relay-landing .hero-title {
+    max-width: 10.5ch;
+    font-size: clamp(4.2rem, 12vw, 7.5rem);
+  }
+
+  .relay-landing .hero-card-stage {
+    width: min(100%, 38rem);
+    margin-inline: auto;
+  }
+
+  .relay-landing .network-map {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+    gap: 0;
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+
+  .relay-landing .network-node {
+    min-height: 10rem;
+  }
+
+  .relay-landing .relay-path {
+    width: 2px;
+    height: 4rem;
+    margin-inline: auto;
+  }
+
+  .relay-landing .relay-path::after {
+    top: auto;
+    right: 50%;
+    bottom: -1px;
+    transform: translateX(50%) rotate(135deg);
+  }
+
+  .relay-landing .relay-path > span {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    animation-name: rl-relay-dot-mobile;
+  }
+
+  .relay-landing .stop-marker {
+    width: max-content;
+    max-width: 100%;
+    margin: 1.25rem auto 0;
+  }
+}
+
+@keyframes rl-relay-dot-mobile {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    top: calc(100% - 0.7rem);
+    opacity: 0;
+  }
+}
+
+/* ── Responsive: mobile ─────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .relay-landing .hero-title {
+    max-width: 9.2ch;
+    font-size: clamp(3.3rem, 13.5vw, 5.25rem);
+  }
+
+  .relay-landing .hero-card-stage {
+    min-height: 33rem;
+  }
+
+  .relay-landing .display-heading {
+    font-size: clamp(3.25rem, 15vw, 5.8rem);
+  }
+
+  .relay-landing .moment-row {
+    grid-template-columns: 2.25rem 1fr auto;
+    min-height: auto;
+    gap: 0.9rem;
+    padding-block: 1.5rem;
+  }
+
+  .relay-landing .moment-row:hover {
+    padding-inline: 0;
+  }
+
+  .relay-landing .moment-icon {
+    display: none;
+  }
+
+  .relay-landing .moment-row h3 {
+    font-size: 2rem;
+  }
+
+  .relay-landing .moment-row p {
+    grid-column: 2 / 4;
+  }
+
+  .relay-landing .moment-arrow {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .relay-landing .group-rule {
+    grid-template-columns: 1fr;
+  }
+
+  .relay-landing .group-diagram {
+    flex-wrap: wrap;
+  }
+
+  .relay-landing .cta-heading {
+    font-size: clamp(4rem, 18vw, 7rem);
+  }
+}
+
+@media (max-width: 374px) {
+  .relay-landing .hero-title {
+    font-size: 3.5rem;
+  }
+
+  .relay-landing .hero-card-stage {
+    margin-inline: -0.25rem;
+  }
+}
+
+/* ── Reduced motion ─────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .relay-landing,
+  .relay-landing *,
+  .relay-landing *::before,
+  .relay-landing *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .relay-landing .hero-reveal,
+  .relay-landing [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .relay-landing .relay-path > span {
+    display: none;
+  }
+}
