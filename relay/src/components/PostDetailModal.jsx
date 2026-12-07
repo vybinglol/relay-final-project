@@ -31,11 +31,14 @@ export default function PostDetailModal({ post, onClose }) {
   const canConnect = !isOwnPost && post.relayedBy && !circleIds.includes(post.authorId)
   const [relayed, setRelayed] = useState(false)
   const [connectStatus, setConnectStatus] = useState(null)
+  const [sending, setSending] = useState(false)
 
   async function handleSendResponse() {
-    if (!responseText.trim()) return
+    if (!responseText.trim() || sending) return
+    setSending(true)
     await addResponse(post.id, responseText.trim())
     setResponseText('')
+    setSending(false)
   }
 
   async function handleBlock() {

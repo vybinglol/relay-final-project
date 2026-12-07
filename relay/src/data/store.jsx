@@ -42,19 +42,13 @@ export function StoreProvider({ children }) {
     const allPosts = postsData ?? []
     const allResponses = responsesData ?? []
     const postsWithResponses = allPosts.map(p => {
-      let responses = allResponses.filter(r => r.post_id === p.id)
-
-      if (p.relayed_by) {
-        const original = allPosts.find(op =>
-          op.author_id === p.author_id && !op.relayed_by && op.title === p.title
-        )
-        if (original) {
-          const ids = new Set(responses.map(r => r.id))
-          for (const r of allResponses.filter(r => r.post_id === original.id)) {
-            if (!ids.has(r.id)) responses.push(r)
-          }
-        }
-      }
+      const siblingIds = allPosts
+        .filter(op => op.author_id === p.author_id && op.title === p.title && op.kind === p.kind)
+        .map(op => op.id)
+      const seen = new Set()
+      const responses = allResponses
+        .filter(r => siblingIds.includes(r.post_id))
+        .filter(r => { if (seen.has(r.id)) return false; seen.add(r.id); return true })
 
       return { ...p, responses }
     })
@@ -177,24 +171,8 @@ export function StoreProvider({ children }) {
   }
 
   async function addResponse(postId, message) {
-    const post = posts.find(p => p.id === postId)
-    let targetPostId = postId
-
-    if (post && post.relayed_by) {
-      const { data: original } = await supabase
-        .from('posts')
-        .select('id')
-        .eq('author_id', post.author_id)
-        .is('relayed_by', null)
-        .eq('title', post.title)
-        .limit(1)
-      if (original && original.length > 0) {
-        targetPostId = original[0].id
-      }
-    }
-
     await supabase.from('post_responses').insert({
-      post_id: targetPostId,
+      post_id: postId,
       user_id: userId,
       message,
     })
