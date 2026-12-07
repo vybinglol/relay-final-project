@@ -310,7 +310,7 @@
   letter-spacing: -0.055em;
   line-height: 0.92;
   text-wrap: balance;
-  color: var(--rl-ink);
+  color: inherit;
 }
 
 .relay-landing .section-intro {

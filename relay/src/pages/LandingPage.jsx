@@ -127,7 +127,7 @@ function PostCard({ post, featured = false }) {
     >
       <div>
         <div className="mb-8 flex items-center justify-between">
-          <span className="font-mono text-[0.63rem] font-medium uppercase tracking-[0.17em] opacity-70">
+          <span className={`font-mono text-[0.63rem] font-medium uppercase tracking-[0.17em] ${post.kind === 'notice' ? 'opacity-90' : 'opacity-70'}`}>
             {post.eyebrow}
           </span>
           <span className="grid size-10 place-items-center rounded-full border border-current/25" aria-hidden="true">
@@ -137,13 +137,13 @@ function PostCard({ post, featured = false }) {
         <h3 className="max-w-[12ch] text-[2rem] font-extrabold leading-[0.98] tracking-[-0.055em]">
           {post.title}
         </h3>
-        <p className="mt-4 max-w-[23ch] text-sm font-medium leading-6 opacity-70">{post.body}</p>
+        <p className={`mt-4 max-w-[23ch] text-sm font-medium leading-6 ${post.kind === 'notice' ? 'opacity-90' : 'opacity-70'}`}>{post.body}</p>
       </div>
       <div className="flex items-end justify-between border-t border-current/20 pt-4">
         <span className="grid size-9 place-items-center rounded-full bg-current text-xs font-extrabold">
           <span className={post.kind === 'notice' ? 'text-[#214c32]' : 'text-[#f5f1e8]'}>{post.author}</span>
         </span>
-        <span className="font-mono text-[0.62rem] uppercase tracking-[0.12em] opacity-70">{post.detail}</span>
+        <span className={`font-mono text-[0.62rem] uppercase tracking-[0.12em] ${post.kind === 'notice' ? 'opacity-90' : 'opacity-70'}`}>{post.detail}</span>
       </div>
     </div>
   )
